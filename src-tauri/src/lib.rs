@@ -1,29 +1,60 @@
 #[cfg(debug_assertions)]
 use specta_typescript::Typescript;
+use tauri::{Manager, State};
 use tauri_specta::{Builder, collect_commands};
 
-use crate::utils::list_entries::{DirectoryListing, ExplorerError, list_entries};
+use crate::utils::{
+    cache_service::IconCacheEntries, get_file_icon::get_file_icon, get_sidebar_folders::{SidebarFolder, get_sidebar_folders}, list_entries::{DirectoryListing, ExplorerError, list_entries},
+};
 use std::path::PathBuf;
 
 mod utils;
 
 #[tauri::command]
 #[specta::specta]
-fn list_dir(path: Option<String>) -> Result<DirectoryListing, ExplorerError> {
+async fn list_dir(path: Option<String>) -> Result<DirectoryListing, ExplorerError> {
     let target: PathBuf = match path {
         Some(p) if !p.trim().is_empty() => PathBuf::from(p),
         _ => {
             dirs::home_dir().ok_or_else(|| ExplorerError::MissingSpecialDir("Home".to_string()))?
         }
     };
+    let target_for_err = target.clone();
 
-    list_entries(&target)
+    tauri::async_runtime::spawn_blocking(move || list_entries(&target))
+        .await
+        .map_err(|err| ExplorerError::Io {
+            path: target_for_err.to_string_lossy().into_owned(),
+            reason: format!("blocking task failed: {err}"),
+        })?
+}
+
+#[tauri::command]
+#[specta::specta]
+fn list_sidebar_folders() -> Vec<SidebarFolder> {
+    get_sidebar_folders()
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn get_file_icon_url(path: String, icon_cache_key: String, cache: State<'_, IconCacheEntries>, is_dir: bool, use_file_attrs: bool) -> Result<Option<String>, String> {
+    if let Some(cached) = cache.get(&icon_cache_key)? {
+        return Ok(Some(cached));
+    }
+
+    let extracted_icon = tauri::async_runtime::spawn_blocking(move || get_file_icon(use_file_attrs, is_dir, path)).await.map_err(|e| format!("Icon extraction async task error: {e}"))??;
+
+    if let Some(ref url) = extracted_icon {
+        cache.put(icon_cache_key, url.clone())?;
+    }
+
+    Ok(extracted_icon)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = Builder::<tauri::Wry>::new()
-        .commands(collect_commands![list_dir])
+        .commands(collect_commands![list_dir, list_sidebar_folders, get_file_icon_url])
         .error_handling(tauri_specta::ErrorHandlingMode::Result);
 
     #[cfg(debug_assertions)]
@@ -32,6 +63,10 @@ pub fn run() {
         .expect("Failed to export TS bindings");
 
     tauri::Builder::default()
+        .setup(|app| {
+            app.manage(IconCacheEntries::new(1024));
+            Ok(())
+        })
         .invoke_handler(builder.invoke_handler())
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

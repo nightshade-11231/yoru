@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "yoru",
+  "productName": "Yoru",
   "version": "0.1.0",
   "identifier": "tsx.shade.yoru",
   "build": {

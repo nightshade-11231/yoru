@@ -6,6 +6,8 @@ import type { InvokeOptions } from "@tauri-apps/api/core";
 /** Commands */
 export const commands = {
 	listDir: (path: string | null, options?: InvokeOptions) => typedError<DirectoryListing_Serialize, ExplorerError>(__TAURI_INVOKE("list_dir", { path }, options)),
+	listSidebarFolders: (options?: InvokeOptions) => __TAURI_INVOKE<SidebarFolder[]>("list_sidebar_folders", undefined, options),
+	getFileIconUrl: (path: string, iconCacheKey: string, isDir: boolean, useFileAttrs: boolean, options?: InvokeOptions) => typedError<string | null, string>(__TAURI_INVOKE("get_file_icon_url", { path, iconCacheKey, isDir, useFileAttrs }, options)),
 };
 
 /* Types */
@@ -40,6 +42,7 @@ export type FileEntry_Deserialize = {
 	is_hidden: boolean,
 	is_system: boolean,
 	final_symlink_path?: string | null,
+	icon_descriptor: IconDescriptor_Deserialize,
 };
 
 export type FileEntry_Serialize = {
@@ -51,6 +54,27 @@ export type FileEntry_Serialize = {
 	is_hidden: boolean,
 	is_system: boolean,
 	final_symlink_path: string | null,
+	icon_descriptor: IconDescriptor_Serialize,
+};
+
+export type IconDescriptor = IconDescriptor_Serialize | IconDescriptor_Deserialize;
+
+export type IconDescriptor_Deserialize = {
+	dummy_path: string,
+	icon_cache_key?: string | null,
+	use_file_attrs: boolean,
+};
+
+export type IconDescriptor_Serialize = {
+	dummy_path: string,
+	icon_cache_key: string | null,
+	use_file_attrs: boolean,
+};
+
+export type SidebarFolder = {
+	id: string,
+	label: string,
+	path: string,
 };
 
 /* Tauri Specta runtime */
