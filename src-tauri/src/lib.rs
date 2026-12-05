@@ -4,11 +4,13 @@ use tauri::{Manager, State};
 use tauri_specta::{Builder, collect_commands};
 
 use crate::utils::{
-    cache_service::IconCacheEntries, get_file_icon::get_file_icon, get_sidebar_folders::{SidebarFolder, get_sidebar_folders}, list_entries::{DirectoryListing, ExplorerError, list_entries},
+    cache_service::IconCacheEntries, get_file_icon::get_file_icon, get_sidebar_folders::{SidebarFolder, get_sidebar_folders}, list_entries::{DirectoryListing, list_entries},
 };
 use std::path::PathBuf;
+use crate::store::explorer_errors::ExplorerError;
 
 mod utils;
+mod store;
 
 #[tauri::command]
 #[specta::specta]

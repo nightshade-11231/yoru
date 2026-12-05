@@ -1,51 +1,13 @@
 use std::{
     fs::{self, Metadata},
     path::Path,
-    time::SystemTime,
 };
 
-use chrono::{DateTime, Local};
 use serde::Serialize;
 use serde_with::{DisplayFromStr, serde_as};
 use specta::Type;
-use thiserror::Error;
-
-use crate::utils::get_icon_descriptor::{self, IconDescriptor, get_icon_descriptor};
-
-#[derive(Debug, Error, Serialize, Type)]
-#[serde(tag = "kind", content = "payload", rename_all = "camelCase")]
-pub enum ExplorerError {
-    #[error("Could not find home or special directory: {0}")]
-    MissingSpecialDir(String),
-    #[error("Could not find folder or directory: {0}")]
-    NotFound(String),
-    #[error("The specified path isn't a directory: {0}")]
-    NotADir(String),
-    #[error("Permission denied trying to access {path}, {reason}")]
-    PermissionDenied { path: String, reason: String },
-    #[error("I/O error on '{path}', {reason}")]
-    Io { path: String, reason: String },
-}
-
-impl ExplorerError {
-    fn from_io(path: &Path, err: std::io::Error) -> Self {
-        let path_str = path.to_string_lossy().into_owned();
-        let reason = err.to_string();
-
-        match err.kind() {
-            std::io::ErrorKind::NotFound => Self::NotFound(path_str),
-            std::io::ErrorKind::NotADirectory => Self::NotADir(path_str),
-            std::io::ErrorKind::PermissionDenied => Self::PermissionDenied {
-                path: path_str,
-                reason,
-            },
-            _ => Self::Io {
-                path: path_str,
-                reason,
-            },
-        }
-    }
-}
+use crate::utils::get_icon_descriptor::{IconDescriptor, get_icon_descriptor};
+use crate::store::explorer_errors::ExplorerError;
 
 #[serde_as]
 #[derive(Serialize, Type)]

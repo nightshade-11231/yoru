@@ -5185,6 +5185,7 @@ dependencies = [
  "dirs",
  "image",
  "lru",
+ "open",
  "serde",
  "serde_json",
  "serde_with",
