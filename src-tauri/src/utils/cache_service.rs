@@ -1,7 +1,6 @@
-use std::{iter::Map, num::NonZeroUsize, sync::Mutex};
+use std::{num::NonZeroUsize, sync::Mutex};
 
 use lru::LruCache;
-use serde_json::Value;
 
 pub struct IconCacheEntries {
     entries: Mutex<LruCache<String, String>>,

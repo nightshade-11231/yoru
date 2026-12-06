@@ -5185,6 +5185,7 @@ dependencies = [
  "dirs",
  "image",
  "lru",
+ "open",
  "serde",
  "serde_json",
  "serde_with",
@@ -5195,6 +5196,7 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-specta",
  "thiserror 2.0.21",
+ "tokio",
  "windows 0.101.0",
 ]
 

@@ -8,6 +8,7 @@ export const commands = {
 	listDir: (path: string | null, options?: InvokeOptions) => typedError<DirectoryListing_Serialize, ExplorerError>(__TAURI_INVOKE("list_dir", { path }, options)),
 	listSidebarFolders: (options?: InvokeOptions) => __TAURI_INVOKE<SidebarFolder[]>("list_sidebar_folders", undefined, options),
 	getFileIconUrl: (path: string, iconCacheKey: string, isDir: boolean, useFileAttrs: boolean, options?: InvokeOptions) => typedError<string | null, string>(__TAURI_INVOKE("get_file_icon_url", { path, iconCacheKey, isDir, useFileAttrs }, options)),
+	executeWithShell: (path: string, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("execute_with_shell", { path }, options)),
 };
 
 /* Types */

@@ -1,4 +1,4 @@
-use std::{ffi::OsStr, io::Cursor, os::windows::ffi::OsStrExt, path::Path, slice::from_raw_parts};
+use std::{ffi::OsStr, io::Cursor, os::windows::ffi::OsStrExt, path::Path};
 
 use base64::Engine;
 use image::{ImageBuffer, Rgba};
@@ -6,14 +6,20 @@ use windows::{
     Win32::{
         Graphics::Gdi::{
             BI_RGB, BITMAP, BITMAPINFO, BITMAPINFOHEADER, CreateCompatibleDC, DIB_RGB_COLORS,
-            DeleteDC, DeleteObject, GetDIBits, GetObjectW, HBITMAP, HDC, HGDIOBJ,
-        }, Storage::FileSystem::{FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_NORMAL, FILE_FLAGS_AND_ATTRIBUTES}, UI::{
-            Shell::{SHFILEINFOW, SHGFI_ICON, SHGFI_LARGEICON, SHGFI_USEFILEATTRIBUTES, SHGetFileInfoW}, WindowsAndMessaging::{DestroyIcon, GetIconInfo, HICON, ICONINFO},
+            DeleteDC, DeleteObject, GetDIBits, GetObjectW, HBITMAP, HDC,
         },
-    }, core::PCWSTR,
+        Storage::FileSystem::{
+            FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_NORMAL, FILE_FLAGS_AND_ATTRIBUTES,
+        },
+        UI::{
+            Shell::{
+                SHFILEINFOW, SHGFI_ICON, SHGFI_LARGEICON, SHGFI_USEFILEATTRIBUTES, SHGetFileInfoW,
+            },
+            WindowsAndMessaging::{DestroyIcon, GetIconInfo, HICON, ICONINFO},
+        },
+    },
+    core::PCWSTR,
 };
-
-use crate::utils::cache_service::IconCacheEntries;
 
 struct IconGuard(HICON);
 impl Drop for IconGuard {
@@ -79,7 +85,7 @@ pub fn get_file_icon(
             attrs,
             Some(&mut shfi),
             std::mem::size_of::<SHFILEINFOW>() as u32,
-            flags
+            flags,
         )
     };
 
