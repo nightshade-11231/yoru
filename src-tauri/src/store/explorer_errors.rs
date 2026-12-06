@@ -1,7 +1,7 @@
 use serde::Serialize;
 use specta::Type;
-use thiserror::Error;
 use std::path::Path;
+use thiserror::Error;
 
 #[derive(Debug, Error, Serialize, Type)]
 #[serde(tag = "kind", content = "payload", rename_all = "camelCase")]

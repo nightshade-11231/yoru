@@ -20,7 +20,7 @@ const fileEntryVariants = {
 
 interface Props {
   entry: FileEntry_Serialize
-  onDoubleClick: (path: string) => void
+  onDoubleClick: (path: string, isDir: boolean) => void
 }
 
 export const FileEntry = ({ entry, onDoubleClick }: Props) => {
@@ -67,11 +67,7 @@ export const FileEntry = ({ entry, onDoubleClick }: Props) => {
     <motion.div
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      onDoubleClick={() => {
-        if (entry.is_dir) {
-          onDoubleClick(entry.path)
-        }
-      }}
+      onDoubleClick={() => onDoubleClick(entry.path, entry.is_dir)}
       variants={fileEntryVariants}
       className={cn(
         'py-1.5 px-4 rounded-md bg-neutral-900 transition-colors flex flex-row items-center gap-2 select-none',

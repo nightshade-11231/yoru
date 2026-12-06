@@ -27,6 +27,7 @@ const entryListVariants = {
 export const Home = () => {
   const [entries, setEntries] = useState<DirectoryListing_Serialize>()
   const [error, setError] = useState<ExplorerError>()
+  const [modalError, setModalError] = useState<string>()
   const [sidebarFolders, setSidebarFolders] = useState<SidebarFolder[]>()
   const [currentDirectory, setCurrentDirectory] = useState<string | null>(null)
 
@@ -37,6 +38,30 @@ export const Home = () => {
     currentDirectory ??
     sidebarFolders?.find((folder) => folder.id === 'home')?.path ??
     ''
+
+  const hiddenEntries =
+    entries?.entries.filter((ent) => ent.is_hidden && ent.is_system) ?? []
+  const normalEntries =
+    entries?.entries.filter((ent) => !ent.is_hidden && !ent.is_system) ?? []
+
+  const execute = async (path: string) => {
+    try {
+      const result = await commands.executeWithShell(path)
+      if (result.status === 'error') setModalError(result.error)
+    } catch (e) {
+      setModalError(`An unexpected error has occured: ${e}`)
+    }
+  }
+
+  const handleDoubleClick = (path: string, isDir: boolean) => {
+    if (isDir) {
+      setCurrentDirectory(path)
+    } else {
+      execute(path)
+    }
+  }
+
+  console.log(modalError)
 
   useEffect(() => {
     let active = true
@@ -131,16 +156,13 @@ export const Home = () => {
             animate="visible"
             className="flex flex-col gap-1.5 relative z-40"
           >
-            {entries?.entries
-              .filter((ent) => !ent.is_hidden && !ent.is_system)
-              .map((entry) => (
-                <FileEntry
-                  key={entry.path}
-                  entry={entry}
-                  onDoubleClick={(path) => setCurrentDirectory(path)}
-                />
-              ))}
-            <p>{error?.kind}</p>
+            {normalEntries.map((entry) => (
+              <FileEntry
+                key={entry.path}
+                entry={entry}
+                onDoubleClick={handleDoubleClick}
+              />
+            ))}
           </motion.div>
           <AnimatePresence>
             {showHiddenFiles && (
@@ -151,16 +173,13 @@ export const Home = () => {
                 exit="hidden"
                 className="flex flex-col gap-1.5"
               >
-                {entries?.entries
-                  .filter((ent) => ent.is_hidden && ent.is_system)
-                  .map((entry) => (
-                    <FileEntry
-                      key={entry.path}
-                      entry={entry}
-                      onDoubleClick={(path) => setCurrentDirectory(path)}
-                    />
-                  ))}
-                <p>{error?.kind}</p>
+                {hiddenEntries.map((entry) => (
+                  <FileEntry
+                    key={entry.path}
+                    entry={entry}
+                    onDoubleClick={handleDoubleClick}
+                  />
+                ))}
               </motion.div>
             )}
           </AnimatePresence>
