@@ -27,7 +27,7 @@ async fn list_dir(path: Option<String>) -> Result<DirectoryListing, ExplorerErro
         }
     };
     let target_for_err = target.clone();
-    
+
     tauri::async_runtime::spawn_blocking(move || list_entries(&target))
         .await
         .map_err(|err| ExplorerError::Io {
@@ -79,6 +79,15 @@ async fn execute_with_shell(path: String, shell: State<'_, ExplorerOpener>) -> R
     shell.open(path_buf).await
 }
 
+#[tauri::command]
+#[specta::specta]
+fn get_user_info() -> (String, String) {
+    let username = whoami::username().unwrap_or_else(|_| "yoru".to_string());
+    let hostname = whoami::hostname().unwrap_or_else(|_| env!("CARGO_PKG_VERSION").to_string());
+
+    (username, hostname)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = Builder::<tauri::Wry>::new()
@@ -86,7 +95,8 @@ pub fn run() {
             list_dir,
             list_sidebar_folders,
             get_file_icon_url,
-            execute_with_shell
+            execute_with_shell,
+            get_user_info
         ])
         .error_handling(tauri_specta::ErrorHandlingMode::Result);
 

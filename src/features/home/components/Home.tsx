@@ -1,6 +1,6 @@
 import 'material-symbols/outlined.css'
 import { AnimatePresence, motion, stagger } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useSettings } from '../../../context/Settings'
 import {
   commands,
@@ -8,9 +8,11 @@ import {
   type ExplorerError,
   type SidebarFolder
 } from '../../../types/tauri'
-import { Icon } from '../../../utils/components/Icon'
+import { MSIcon } from '../../../utils/components/Icon'
 import { iconTable } from '../../stores/homeData'
 import { FileEntry } from './FileEntry'
+
+const GhostFibers = lazy(() => import('@/utils/components/GhostFibers'))
 
 const entryListVariants = {
   hidden: {
@@ -30,19 +32,17 @@ export const Home = () => {
   const [modalError, setModalError] = useState<string>()
   const [sidebarFolders, setSidebarFolders] = useState<SidebarFolder[]>()
   const [currentDirectory, setCurrentDirectory] = useState<string | null>(null)
+  const [userHostString, setUserHostString] = useState<string>()
+  const [showPatternWaves, setShowPatternWaves] = useState(false)
 
   const { settings } = useSettings()
   const { showHiddenFiles } = settings
 
-  const displayedDirectory =
-    currentDirectory ??
-    sidebarFolders?.find((folder) => folder.id === 'home')?.path ??
-    ''
+  const getUserHostString = async () => {
+    const userHostArray = await commands.getUserInfo()
 
-  const hiddenEntries =
-    entries?.entries.filter((ent) => ent.is_hidden && ent.is_system) ?? []
-  const normalEntries =
-    entries?.entries.filter((ent) => !ent.is_hidden && !ent.is_system) ?? []
+    setUserHostString(`${userHostArray[0]}@${userHostArray[1]}`)
+  }
 
   const execute = async (path: string) => {
     try {
@@ -60,8 +60,6 @@ export const Home = () => {
       execute(path)
     }
   }
-
-  console.log(modalError)
 
   useEffect(() => {
     let active = true
@@ -115,74 +113,145 @@ export const Home = () => {
     }
   }, [])
 
+  useEffect(() => {
+    getUserHostString()
+  })
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => setShowPatternWaves(true), 150)
+    return () => window.clearTimeout(timeoutId)
+  }, [])
+
+  const displayedDirectory =
+    currentDirectory ??
+    sidebarFolders?.find((folder) => folder.id === 'home')?.path ??
+    ''
+
+  const hiddenEntries =
+    entries?.entries.filter((ent) => ent.is_hidden && ent.is_system) ?? []
+  const normalEntries =
+    entries?.entries.filter((ent) => !ent.is_hidden && !ent.is_system) ?? []
+
   return (
-    <div className="w-full h-screen flex flex-col">
-      <header className="p-4 border-b border-neutral-700">
-        <AnimatePresence>
-          {displayedDirectory ? (
-            <motion.p
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              {displayedDirectory}
-            </motion.p>
-          ) : (
-            <p className="invisible">placeholder</p>
-          )}
-        </AnimatePresence>
-      </header>
-      <div className="w-full grid grid-cols-6 relative flex-1 min-h-0">
-        <aside className="py-6 px-4 border-r border-neutral-700 rounded-r-3xl flex flex-col gap-2 text-sm">
-          {sidebarFolders?.map((folder) => (
-            <button
-              onClick={() => setCurrentDirectory(folder.path)}
-              key={folder.id}
-              type="button"
-              className="py-1.5 px-3 bg-neutral-900 rounded-md flex flex-row items-center gap-2 justify-start hover:bg-neutral-800 transition-colors duration-250 hover:text-purple-400"
-            >
-              <p className="text-neutral-50">{folder.label}</p>
-              <Icon
-                size={18}
-                name={iconTable[folder.id as string]}
-                className="ml-auto"
-              ></Icon>
-            </button>
-          ))}
-        </aside>
-        <div className="col-start-2 col-span-100 flex flex-col p-6 overflow-y-scroll scrollbar-none min-h-0">
+    <div className="w-full h-screen">
+      {showPatternWaves && (
+        <Suspense fallback={null}>
+          <GhostFibers
+            glowColor="#8b5cf6"
+            layers={3}
+            twist={1.2}
+            threads={72}
+            fiberStyle="dots"
+            depthOfField={0.85}
+            hoverEffect="focus"
+            intro
+            mouseInteraction
+            lineColor="#dfd1fc"
+            secondaryColor="#6f4ac5"
+            gradient="depth"
+            waves={1}
+            volume={0.7}
+            spread={1}
+            scale={1}
+            rotation={18}
+            perspective={0.65}
+            density={1}
+            thickness={1}
+            tips={0}
+            foldGlow={1}
+            speed={0.5}
+            flow={0.4}
+            rollSpeed={0.15}
+            focusDepth={0}
+            particles={0.5}
+            sparkle={0.5}
+            glow={0.8}
+            brightness={1}
+            vignette={0.3}
+            grain={0.06}
+            mouseStrength={1}
+            pulseOnClick
+            lightMode={false}
+          />
+        </Suspense>
+      )}
+      <div className="absolute top-0 left-0 w-full max-h-screen flex flex-col px-6">
+        <header className="py-4 grid place-items-center">
           <motion.div
-            variants={entryListVariants}
-            initial="hidden"
-            animate="visible"
-            className="flex flex-col gap-1.5 relative z-40"
+            layout
+            className="py-2 px-6 bg-neutral-50/10 backdrop-blur-lg rounded-md shadow-neutral-50/15 w-fit shadow-2xl border-neutral-50/10 border overflow-x-clip"
           >
-            {normalEntries.map((entry) => (
-              <FileEntry
-                key={entry.path}
-                entry={entry}
-                onDoubleClick={handleDoubleClick}
-              />
-            ))}
+            <AnimatePresence>
+              {displayedDirectory ? (
+                <motion.p
+                  layout="position"
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                >
+                  <span className="font-mono text-neutral-400 font-bold">
+                    {userHostString} •{' '}
+                  </span>
+                  {displayedDirectory}
+                </motion.p>
+              ) : (
+                <p className="invisible">placeholder</p>
+              )}
+            </AnimatePresence>
           </motion.div>
-          <AnimatePresence>
-            {showHiddenFiles && (
-              <motion.div
-                variants={entryListVariants}
-                initial="hidden"
-                animate="visible"
-                exit="hidden"
-                className="flex flex-col gap-1.5"
+        </header>
+        <div className="w-full flex flex-row gap-6 flex-1 min-h-0 pb-4">
+          <aside className="flex flex-col gap-2 max-w-60 w-full">
+            {sidebarFolders?.map((folder) => (
+              <button
+                onClick={() => setCurrentDirectory(folder.path)}
+                key={folder.id}
+                type="button"
+                className="py-1.5 px-3 bg-neutral-50/10 backdrop-blur-lg border-neutral-50/10 border rounded-md flex flex-row items-center gap-2 justify-start hover:bg-neutral-50/15 transition-colors duration-250 hover:text-purple-400"
               >
-                {hiddenEntries.map((entry) => (
-                  <FileEntry
-                    key={entry.path}
-                    entry={entry}
-                    onDoubleClick={handleDoubleClick}
-                  />
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
+                <p className="text-neutral-50">{folder.label}</p>
+                <MSIcon
+                  size={18}
+                  name={iconTable[folder.id as string]}
+                  className="ml-auto"
+                ></MSIcon>
+              </button>
+            ))}
+          </aside>
+          <div className="col-start-2 col-span-100 flex flex-col overflow-y-scroll scrollbar-none min-h-0 flex-1">
+            <motion.div
+              variants={entryListVariants}
+              initial="hidden"
+              animate="visible"
+              className="flex flex-col gap-1.5 relative z-40"
+            >
+              {normalEntries.map((entry) => (
+                <FileEntry
+                  key={entry.path}
+                  entry={entry}
+                  onDoubleClick={handleDoubleClick}
+                />
+              ))}
+            </motion.div>
+            <AnimatePresence>
+              {showHiddenFiles && (
+                <motion.div
+                  variants={entryListVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="hidden"
+                  className="flex flex-col gap-1.5"
+                >
+                  {hiddenEntries.map((entry) => (
+                    <FileEntry
+                      key={entry.path}
+                      entry={entry}
+                      onDoubleClick={handleDoubleClick}
+                    />
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </div>
     </div>

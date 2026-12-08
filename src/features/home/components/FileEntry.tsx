@@ -2,7 +2,7 @@ import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useSettings } from '../../../context/Settings'
 import type { FileEntry_Serialize } from '../../../types/tauri'
-import { Icon } from '../../../utils/components/Icon'
+import { MSIcon } from '../../../utils/components/Icon'
 import { cn } from '../../../utils/ts/cn'
 import { getFileIcon } from '../utils/fileIconCache'
 import { convertFileSize } from '../utils/homeUtils'
@@ -70,9 +70,9 @@ export const FileEntry = ({ entry, onDoubleClick }: Props) => {
       onDoubleClick={() => onDoubleClick(entry.path, entry.is_dir)}
       variants={fileEntryVariants}
       className={cn(
-        'py-1.5 px-4 rounded-md bg-neutral-900 transition-colors flex flex-row items-center gap-2 select-none',
+        'py-1.5 px-4 rounded-md bg-neutral-800/50 backdrop-blur-lg transition-colors flex flex-row items-center gap-2 select-none',
         isHidden && 'text-neutral-400',
-        hovered && 'file-entry bg-neutral-800/80'
+        hovered && 'file-entry bg-neutral-700/50'
       )}
     >
       {fileIcon ? (
@@ -82,7 +82,7 @@ export const FileEntry = ({ entry, onDoubleClick }: Props) => {
           className="h-4 w-4 shrink-0 object-contain"
         />
       ) : (
-        <Icon
+        <MSIcon
           name={entry.is_dir ? 'folder' : 'article'}
           size={18}
           className="shrink-0"
