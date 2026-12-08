@@ -5,6 +5,7 @@ use tauri_specta::{Builder, collect_commands};
 use windows::Win32::UI::WindowsAndMessaging::{ASFW_ANY, AllowSetForegroundWindow};
 
 use crate::store::explorer_errors::ExplorerError;
+use crate::utils::navigation_service::NavigationService;
 use crate::utils::open::ExplorerOpener;
 use crate::utils::{
     cache_service::IconCacheEntries,
@@ -88,6 +89,24 @@ fn get_user_info() -> (String, String) {
     (username, hostname)
 }
 
+#[tauri::command]
+#[specta::specta]
+fn navigate(
+    forward: bool,
+    path: Option<String>,
+    history: State<'_, NavigationService>,
+) -> Result<Option<String>, String> {
+    if forward {
+        history
+            .forward(path)
+            .map_err(|error| format!("Error occured while moving forward in history: {error}"))?;
+
+        Ok(None)
+    } else {
+        history.backward()
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = Builder::<tauri::Wry>::new()
@@ -96,7 +115,8 @@ pub fn run() {
             list_sidebar_folders,
             get_file_icon_url,
             execute_with_shell,
-            get_user_info
+            get_user_info,
+            navigate
         ])
         .error_handling(tauri_specta::ErrorHandlingMode::Result);
 
@@ -109,6 +129,7 @@ pub fn run() {
         .setup(|app| {
             app.manage(IconCacheEntries::new(1024));
             app.manage(ExplorerOpener::new());
+            app.manage(NavigationService::new());
             Ok(())
         })
         .invoke_handler(builder.invoke_handler())
