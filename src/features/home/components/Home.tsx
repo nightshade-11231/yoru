@@ -11,6 +11,7 @@ import {
 } from '../../../types/tauri'
 import { MSIcon } from '../../../utils/components/Icon'
 import { iconTable } from '../../stores/homeData'
+import { ExplorerErrorHandler } from './ExplorerErrorHandler'
 import { FileEntry } from './FileEntry'
 
 const GhostFibers = lazy(() => import('@/utils/components/GhostFibers'))
@@ -252,7 +253,7 @@ export const Home = () => {
           />
         </Suspense>
       )}
-      <div className="absolute top-0 left-0 w-full max-h-screen flex flex-col px-6">
+      <div className="absolute top-0 left-0 w-full max-h-screen h-full flex flex-col px-6">
         <header className="py-4 flex items-center gap-2 justify-center relative">
           <div className="flex flex-row items-center gap-2 absolute left-0">
             <button
@@ -302,7 +303,7 @@ export const Home = () => {
             </AnimatePresence>
           </motion.div>
         </header>
-        <div className="w-full flex flex-row gap-6 flex-1 min-h-0 pb-4">
+        <div className="w-full flex flex-row gap-6 flex-1 min-h-0 pb-4 h-full">
           <aside className="flex flex-col gap-2 max-w-60 w-full">
             {sidebarFolders?.map((folder) => (
               <button
@@ -320,39 +321,56 @@ export const Home = () => {
               </button>
             ))}
           </aside>
-          <div className="col-start-2 col-span-100 flex flex-col overflow-y-scroll scrollbar-none min-h-0 flex-1">
-            <motion.div
-              variants={entryListVariants}
-              initial="hidden"
-              animate="visible"
-              className="flex flex-col gap-1.5 relative z-40"
-            >
-              {normalEntries.map((entry) => (
-                <FileEntry
-                  key={entry.path}
-                  entry={entry}
-                  onDoubleClick={handleDoubleClick}
-                />
-              ))}
-            </motion.div>
+          <div
+            className={cn(
+              'flex flex-col overflow-y-scroll scrollbar-none min-h-0 flex-1 h-full items-center',
+              error && 'justify-center'
+            )}
+          >
+            {!error ? (
+              <motion.div
+                variants={entryListVariants}
+                initial="hidden"
+                animate="visible"
+                className="flex flex-col gap-1.5 relative z-40 w-full"
+              >
+                {normalEntries.map((entry) => (
+                  <FileEntry
+                    key={entry.path}
+                    entry={entry}
+                    onDoubleClick={handleDoubleClick}
+                  />
+                ))}
+              </motion.div>
+            ) : (
+              <ExplorerErrorHandler
+                explorerError={error}
+              ></ExplorerErrorHandler>
+            )}
             <AnimatePresence>
-              {showHiddenFiles && (
-                <motion.div
-                  variants={entryListVariants}
-                  initial="hidden"
-                  animate="visible"
-                  exit="hidden"
-                  className="flex flex-col gap-1.5"
-                >
-                  {hiddenEntries.map((entry) => (
-                    <FileEntry
-                      key={entry.path}
-                      entry={entry}
-                      onDoubleClick={handleDoubleClick}
-                    />
-                  ))}
-                </motion.div>
-              )}
+              {showHiddenFiles ? (
+                !error ? (
+                  <motion.div
+                    variants={entryListVariants}
+                    initial="hidden"
+                    animate="visible"
+                    exit="hidden"
+                    className="flex flex-col gap-1.5 relative z-40 w-full"
+                  >
+                    {hiddenEntries.map((entry) => (
+                      <FileEntry
+                        key={entry.path}
+                        entry={entry}
+                        onDoubleClick={handleDoubleClick}
+                      />
+                    ))}
+                  </motion.div>
+                ) : (
+                  <ExplorerErrorHandler
+                    explorerError={error}
+                  ></ExplorerErrorHandler>
+                )
+              ) : null}
             </AnimatePresence>
           </div>
         </div>

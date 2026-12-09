@@ -70,7 +70,7 @@ export const FileEntry = ({ entry, onDoubleClick }: Props) => {
       onDoubleClick={() => onDoubleClick(entry.path, entry.is_dir)}
       variants={fileEntryVariants}
       className={cn(
-        'py-1.5 px-4 rounded-md bg-neutral-800/50 backdrop-blur-lg transition-colors flex flex-row items-center gap-2 select-none',
+        'py-1.5 px-4 rounded-md bg-neutral-800/50 backdrop-blur-lg transition-colors flex flex-row items-center gap-2 select-none w-full',
         isHidden && 'text-neutral-400',
         hovered && 'file-entry bg-neutral-700/50'
       )}
