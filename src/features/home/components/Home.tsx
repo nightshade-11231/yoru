@@ -176,10 +176,10 @@ export const Home = () => {
         </Suspense>
       )}
       <div className="absolute top-0 left-0 w-full max-h-screen flex flex-col px-6">
-        <header className="py-4 grid place-items-center">
+        <header className="py-4 flex items-center gap-2 justify-center">
           <motion.div
             layout
-            className="py-2 px-6 bg-neutral-50/10 backdrop-blur-lg rounded-md shadow-neutral-50/15 w-fit shadow-2xl border-neutral-50/10 border overflow-x-clip"
+            className="py-2 px-4 bg-neutral-50/10 backdrop-blur-lg rounded-md shadow-neutral-50/15 w-fit shadow-2xl border-neutral-50/10 border overflow-x-clip"
           >
             <AnimatePresence>
               {displayedDirectory ? (

@@ -30,7 +30,11 @@ export const commands = {
       __TAURI_INVOKE('execute_with_shell', { path }, options)
     ),
   getUserInfo: (options?: InvokeOptions) =>
-    __TAURI_INVOKE<[string, string]>('get_user_info', undefined, options)
+    __TAURI_INVOKE<[string, string]>('get_user_info', undefined, options),
+  navigate: (forward: boolean, path: string | null, options?: InvokeOptions) =>
+    typedError<string | null, string>(
+      __TAURI_INVOKE('navigate', { forward, path }, options)
+    )
 }
 
 /* Types */
