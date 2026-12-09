@@ -1,3 +1,4 @@
+import { cn } from 'cn'
 import 'material-symbols/outlined.css'
 import { AnimatePresence, motion, stagger } from 'motion/react'
 import { lazy, Suspense, useEffect, useState } from 'react'
@@ -31,9 +32,34 @@ export const Home = () => {
   const [error, setError] = useState<ExplorerError>()
   const [modalError, setModalError] = useState<string>()
   const [sidebarFolders, setSidebarFolders] = useState<SidebarFolder[]>()
-  const [currentDirectory, setCurrentDirectory] = useState<string | null>(null)
   const [userHostString, setUserHostString] = useState<string>()
   const [showPatternWaves, setShowPatternWaves] = useState(false)
+  const [navigationHistory, setNavigationHistory] = useState<
+    Array<string | null>
+  >(() => {
+    const saved = sessionStorage.getItem('navHst')
+    const history = saved ? JSON.parse(saved) : []
+
+    return history
+  })
+  const [navigationIndex, setNavigationIndex] = useState<number>(() => {
+    const saved = sessionStorage.getItem('navIdx')
+    const idx = saved ? (parseInt(saved, 10) ?? 0) : 0
+
+    return idx
+  })
+  const [currentDirectory, setCurrentDirectory] = useState<string | null>(
+    () => {
+      const target =
+        navigationHistory[navigationIndex] ??
+        sidebarFolders?.find((folder) => folder.id === 'home')?.path ??
+        null
+
+      navigationHistory.push(target)
+
+      return target
+    }
+  )
 
   const { settings } = useSettings()
   const { showHiddenFiles } = settings
@@ -42,6 +68,42 @@ export const Home = () => {
     const userHostArray = await commands.getUserInfo()
 
     setUserHostString(`${userHostArray[0]}@${userHostArray[1]}`)
+  }
+
+  const moveInHistory = (path: string | null, forward: boolean) => {
+    const homePath = sidebarFolders?.find(
+      (folder) => folder.id === 'home'
+    )?.path
+    const targetPath = path === homePath ? null : path
+    const newIdx = forward
+      ? navigationIndex + (navigationHistory.at(-1) !== targetPath ? 1 : 0)
+      : Math.max(0, navigationIndex - 1)
+
+    if (forward) {
+      if (navigationHistory.at(-1) !== targetPath) {
+        if (navigationIndex !== navigationHistory.length) {
+          const currentHst = navigationHistory
+          currentHst.splice(navigationIndex + 1)
+
+          setNavigationHistory(currentHst)
+        }
+
+        navigationHistory.push(targetPath)
+        setNavigationIndex(newIdx)
+      }
+    }
+
+    if (!forward) setNavigationIndex(newIdx)
+
+    setNavigationHistory(navigationHistory)
+    setCurrentDirectory(navigationHistory[newIdx])
+  }
+
+  const moveInHistoryWithoutPush = () => {
+    const newIdx = navigationIndex + 1
+
+    setNavigationIndex(newIdx)
+    setCurrentDirectory(navigationHistory[newIdx])
   }
 
   const execute = async (path: string) => {
@@ -53,9 +115,9 @@ export const Home = () => {
     }
   }
 
-  const handleDoubleClick = (path: string, isDir: boolean) => {
+  const handleDoubleClick = async (path: string, isDir: boolean) => {
     if (isDir) {
-      setCurrentDirectory(path)
+      moveInHistory(path, true)
     } else {
       execute(path)
     }
@@ -113,14 +175,20 @@ export const Home = () => {
     }
   }, [])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: these fns only need to run once
   useEffect(() => {
     getUserHostString()
-  })
+  }, [])
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => setShowPatternWaves(true), 150)
     return () => window.clearTimeout(timeoutId)
   }, [])
+
+  useEffect(() => {
+    sessionStorage.setItem('navIdx', String(navigationIndex))
+    sessionStorage.setItem('navHst', JSON.stringify(navigationHistory))
+  }, [navigationHistory, navigationIndex])
 
   const displayedDirectory =
     currentDirectory ??
@@ -131,6 +199,15 @@ export const Home = () => {
     entries?.entries.filter((ent) => ent.is_hidden && ent.is_system) ?? []
   const normalEntries =
     entries?.entries.filter((ent) => !ent.is_hidden && !ent.is_system) ?? []
+
+  const forwardNavigationDisabled =
+    navigationHistory.indexOf(
+      currentDirectory,
+      navigationHistory.length - 1
+    ) ===
+    navigationHistory.length - 1
+  const backwardNavigationDisabled =
+    navigationHistory.length === 0 || navigationIndex === 0
 
   return (
     <div className="w-full h-screen">
@@ -176,7 +253,33 @@ export const Home = () => {
         </Suspense>
       )}
       <div className="absolute top-0 left-0 w-full max-h-screen flex flex-col px-6">
-        <header className="py-4 flex items-center gap-2 justify-center">
+        <header className="py-4 flex items-center gap-2 justify-center relative">
+          <div className="flex flex-row items-center gap-2 absolute left-0">
+            <button
+              type="button"
+              disabled={backwardNavigationDisabled}
+              onClick={() => moveInHistory(null, false)}
+              className={cn(
+                'p-1.5 grid place-items-center bg-neutral-50/10 backdrop-blur-lg rounded-md shadow-neutral-50/15 w-fit shadow-2xl border-neutral-50/10 border hover:bg-neutral-50/15 transition-colors duration-250',
+                backwardNavigationDisabled &&
+                  'bg-neutral-50/5 border-neutral-50/5 text-neutral-400 hover:bg-neutral-50/5 hover:border-neutral-50/5 cursor-not-allowed'
+              )}
+            >
+              <MSIcon name="arrow_back" size={18}></MSIcon>
+            </button>
+            <button
+              type="button"
+              disabled={forwardNavigationDisabled}
+              onClick={moveInHistoryWithoutPush}
+              className={cn(
+                'p-1.5 grid place-items-center bg-neutral-50/10 backdrop-blur-lg rounded-md shadow-neutral-50/15 w-fit shadow-2xl border-neutral-50/10 border hover:bg-neutral-50/15 transition-colors duration-250',
+                forwardNavigationDisabled &&
+                  'bg-neutral-50/5 border-neutral-50/5 text-neutral-400 hover:bg-neutral-50/5 hover:border-neutral-50/5 cursor-not-allowed'
+              )}
+            >
+              <MSIcon name="arrow_forward" size={18}></MSIcon>
+            </button>
+          </div>
           <motion.div
             layout
             className="py-2 px-4 bg-neutral-50/10 backdrop-blur-lg rounded-md shadow-neutral-50/15 w-fit shadow-2xl border-neutral-50/10 border overflow-x-clip"
@@ -203,7 +306,7 @@ export const Home = () => {
           <aside className="flex flex-col gap-2 max-w-60 w-full">
             {sidebarFolders?.map((folder) => (
               <button
-                onClick={() => setCurrentDirectory(folder.path)}
+                onClick={() => moveInHistory(folder.path, true)}
                 key={folder.id}
                 type="button"
                 className="py-1.5 px-3 bg-neutral-50/10 backdrop-blur-lg border-neutral-50/10 border rounded-md flex flex-row items-center gap-2 justify-start hover:bg-neutral-50/15 transition-colors duration-250 hover:text-purple-400"

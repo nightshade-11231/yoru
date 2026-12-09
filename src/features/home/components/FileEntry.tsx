@@ -1,9 +1,9 @@
+import { cn } from 'cn'
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useSettings } from '../../../context/Settings'
 import type { FileEntry_Serialize } from '../../../types/tauri'
 import { MSIcon } from '../../../utils/components/Icon'
-import { cn } from '../../../utils/ts/cn'
 import { getFileIcon } from '../utils/fileIconCache'
 import { convertFileSize } from '../utils/homeUtils'
 
