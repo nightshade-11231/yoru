@@ -202,11 +202,7 @@ export const Home = () => {
     entries?.entries.filter((ent) => !ent.is_hidden && !ent.is_system) ?? []
 
   const forwardNavigationDisabled =
-    navigationHistory.indexOf(
-      currentDirectory,
-      navigationHistory.length - 1
-    ) ===
-    navigationHistory.length - 1
+    navigationIndex === navigationHistory.length - 1
   const backwardNavigationDisabled =
     navigationHistory.length === 0 || navigationIndex === 0
 
