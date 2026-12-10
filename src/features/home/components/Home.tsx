@@ -1,5 +1,4 @@
 import { cn } from 'cn'
-import { useModal } from '@/utils/ts/useModal'
 import 'material-symbols/outlined.css'
 import { AnimatePresence, motion, stagger } from 'motion/react'
 import { lazy, Suspense, useEffect, useState } from 'react'
@@ -65,7 +64,6 @@ export const Home = () => {
 
   const { settings } = useSettings()
   const { showHiddenFiles } = settings
-  const { isOpen, open, close, ref } = useModal()
 
   const getUserHostString = async () => {
     const userHostArray = await commands.getUserInfo()
