@@ -1,5 +1,5 @@
-import { useModal } from '@/utils/ts/useModal'
 import { cn } from 'cn'
+import { useModal } from '@/utils/ts/useModal'
 import 'material-symbols/outlined.css'
 import { AnimatePresence, motion, stagger } from 'motion/react'
 import { lazy, Suspense, useEffect, useState } from 'react'
