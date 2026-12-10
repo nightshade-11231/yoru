@@ -1,3 +1,4 @@
+import { useModal } from '@/utils/ts/useModal'
 import { cn } from 'cn'
 import 'material-symbols/outlined.css'
 import { AnimatePresence, motion, stagger } from 'motion/react'
@@ -31,7 +32,7 @@ const entryListVariants = {
 export const Home = () => {
   const [entries, setEntries] = useState<DirectoryListing_Serialize>()
   const [error, setError] = useState<ExplorerError>()
-  const [modalError, setModalError] = useState<string>()
+  const [modalError, setModalError] = useState<string | null>()
   const [sidebarFolders, setSidebarFolders] = useState<SidebarFolder[]>()
   const [userHostString, setUserHostString] = useState<string>()
   const [showPatternWaves, setShowPatternWaves] = useState(false)
@@ -64,6 +65,7 @@ export const Home = () => {
 
   const { settings } = useSettings()
   const { showHiddenFiles } = settings
+  const { isOpen, open, close, ref } = useModal()
 
   const getUserHostString = async () => {
     const userHostArray = await commands.getUserInfo()
@@ -176,7 +178,7 @@ export const Home = () => {
     }
   }, [])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: these fns only need to run once
+  // biome-ignore lint/correctness/useExhaustiveDependencies: this should run once
   useEffect(() => {
     getUserHostString()
   }, [])
@@ -374,6 +376,26 @@ export const Home = () => {
             </AnimatePresence>
           </div>
         </div>
+        <AnimatePresence>
+          {modalError && (
+            <motion.button
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              type="button"
+              onClick={() => setModalError(null)}
+              className="flex flex-col gap-4 justify-center items-center w-full h-screen bg-neutral-950/50 backdrop-blur-lg absolute top-0 left-0 z-50"
+            >
+              <MSIcon name="bug_report" size={56}></MSIcon>
+              <div className="flex flex-col gap-1 text-center">
+                <h1 className="text-2xl font-bold">
+                  Yoru encountered an error.
+                </h1>
+                <p>{modalError}</p>
+              </div>
+            </motion.button>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   )

@@ -34,7 +34,7 @@ export const FileEntry = ({ entry, onDoubleClick }: Props) => {
   const fileSize = convertFileSize(BigInt(entry.size_bytes), bytePrecision)
   const iconDescriptor = entry.icon_descriptor
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: everything in the dependencies list can cause an icon change
+  // biome-ignore lint/correctness/useExhaustiveDependencies: all of the deps can change the file icon
   useEffect(() => {
     let active = true
     setFileIcon(null)
