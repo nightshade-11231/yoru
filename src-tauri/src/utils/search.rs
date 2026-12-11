@@ -4,7 +4,7 @@ use nucleo_matcher::{Matcher, Utf32Str, pattern::Pattern};
 
 use crate::{services::search_service::SearchResponse, store::explorer_errors::ExplorerError};
 
-pub async fn search_file_entries(
+pub fn search_file_entries(
   limit: usize,
   query: String,
   items: RwLockReadGuard<'_, Vec<String>>,

@@ -110,7 +110,7 @@ async fn search_command(
 ) -> Result<SearchResponse, ExplorerError> {
   let items = search_state.get_items()?;
   let matcher = &search_state.matcher;
-  search_file_entries(50, query, items, matcher, request_id).await
+  search_file_entries(50, query, items, matcher, request_id)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -122,6 +122,7 @@ pub fn run() {
       get_file_icon_url,
       execute_with_shell,
       get_user_info,
+      search_command
     ])
     .error_handling(tauri_specta::ErrorHandlingMode::Result);
 
