@@ -1,6 +1,6 @@
 use std::{
-    fs::{self, Metadata},
-    path::Path,
+  fs::{self, Metadata},
+  path::Path,
 };
 
 use crate::store::explorer_errors::ExplorerError;
@@ -12,143 +12,137 @@ use specta::Type;
 #[serde_as]
 #[derive(Serialize, Type)]
 pub struct FileEntry {
-    pub name: String,
-    pub path: String,
-    #[serde_as(as = "DisplayFromStr")]
-    #[specta(type = String)]
-    pub size_bytes: u64,
-    pub is_dir: bool,
-    pub is_symlink: bool,
-    pub is_hidden: bool,
-    pub is_system: bool,
-    #[specta(type = Option<String>)]
-    pub final_symlink_path: Option<String>,
-    pub icon_descriptor: IconDescriptor,
+  pub name: String,
+  pub path: String,
+  #[serde_as(as = "DisplayFromStr")]
+  #[specta(type = String)]
+  pub size_bytes: u64,
+  pub is_dir: bool,
+  pub is_symlink: bool,
+  pub is_hidden: bool,
+  pub is_system: bool,
+  #[specta(type = Option<String>)]
+  pub final_symlink_path: Option<String>,
+  pub icon_descriptor: IconDescriptor,
 }
 
 #[derive(Serialize, Type)]
 pub struct DirectoryListing {
-    pub entries: Vec<FileEntry>,
-    pub entry_errors: Vec<ExplorerError>,
+  pub entries: Vec<FileEntry>,
+  pub entry_errors: Vec<ExplorerError>,
 }
 
 pub fn list_entries(path: &Path) -> Result<DirectoryListing, ExplorerError> {
-    let path_metadata = fs::metadata(path).map_err(|err| ExplorerError::from_io(path, err))?;
+  let path_metadata = fs::metadata(path).map_err(|err| ExplorerError::from_io(path, err))?;
 
-    if !path_metadata.is_dir() {
-        return Err(ExplorerError::NotADir(path.to_string_lossy().to_string()));
+  if !path_metadata.is_dir() {
+    return Err(ExplorerError::NotADir(path.to_string_lossy().to_string()));
+  }
+
+  let mut dir_entries: Vec<FileEntry> = Vec::new();
+  let mut dir_err_entries: Vec<ExplorerError> = Vec::new();
+  let read_path = fs::read_dir(path).map_err(|err| ExplorerError::from_io(path, err))?;
+
+  for item in read_path {
+    let entry = item.map_err(|err| ExplorerError::from_io(path, err))?;
+
+    let entry_path = entry.path();
+
+    let name = entry.file_name().to_string_lossy().to_string();
+    let path = entry.path().to_string_lossy().to_string();
+
+    let link_metadata = fs::symlink_metadata(&entry_path);
+
+    if let Err(link_err) = &link_metadata {
+      let err_to_report = std::io::Error::new(link_err.kind(), link_err.to_string());
+
+      dir_err_entries.push(ExplorerError::from_io(&entry_path, err_to_report));
     }
 
-    let mut dir_entries: Vec<FileEntry> = Vec::new();
-    let mut dir_err_entries: Vec<ExplorerError> = Vec::new();
-    let read_path = fs::read_dir(path).map_err(|err| ExplorerError::from_io(path, err))?;
+    let link_metadata_opt = fs::symlink_metadata(&entry_path).ok();
 
-    for item in read_path {
-        let entry = item.map_err(|err| ExplorerError::from_io(path, err))?;
+    let is_symlink = match &link_metadata_opt {
+      Some(meta) => meta.is_symlink(),
+      None => false,
+    };
 
-        let entry_path = entry.path();
+    let final_symlink_path: Option<String> = if is_symlink {
+      Some(
+        fs::canonicalize(&entry_path)
+          .map_err(|err| ExplorerError::from_io(&entry.path(), err))?
+          .to_string_lossy()
+          .to_string(),
+      )
+    } else {
+      None
+    };
 
-        let name = entry.file_name().to_string_lossy().to_string();
-        let path = entry.path().to_string_lossy().to_string();
-
-        let link_metadata = fs::symlink_metadata(&entry_path);
-
-        if let Err(link_err) = &link_metadata {
-            let err_to_report = std::io::Error::new(link_err.kind(), link_err.to_string());
-
-            dir_err_entries.push(ExplorerError::from_io(&entry_path, err_to_report));
+    let target_metadata: Option<Metadata> = if is_symlink {
+      match fs::metadata(&entry_path) {
+        Ok(meta) => Some(meta),
+        Err(e) => {
+          dir_err_entries.push(ExplorerError::from_io(&entry_path, e));
+          None
         }
+      }
+    } else {
+      None
+    };
 
-        let link_metadata_opt = fs::symlink_metadata(&entry_path).ok();
+    let is_dir = match &target_metadata {
+      Some(meta) => meta.is_dir(),
+      None => match &link_metadata_opt {
+        Some(meta) => meta.is_dir(),
+        None => false,
+      },
+    };
 
-        let is_symlink = match &link_metadata_opt {
-            Some(meta) => meta.is_symlink(),
-            None => false,
-        };
+    let (is_hidden, is_system) = match &target_metadata {
+      Some(meta) => windows_attrs(meta),
+      None => match &link_metadata_opt {
+        Some(meta) => windows_attrs(meta),
+        None => (false, false),
+      },
+    };
 
-        let final_symlink_path: Option<String> = if is_symlink {
-            Some(
-                fs::canonicalize(&entry_path)
-                    .map_err(|err| ExplorerError::from_io(&entry.path(), err))?
-                    .to_string_lossy()
-                    .to_string(),
-            )
-        } else {
-            None
-        };
+    let size_bytes = if is_dir {
+      0
+    } else if let Some(meta) = &target_metadata {
+      meta.len()
+    } else if let Some(meta) = &link_metadata_opt {
+      meta.len()
+    } else {
+      0
+    };
 
-        let target_metadata: Option<Metadata> = if is_symlink {
-            match fs::metadata(&entry_path) {
-                Ok(meta) => Some(meta),
-                Err(e) => {
-                    dir_err_entries.push(ExplorerError::from_io(&entry_path, e));
-                    None
-                }
-            }
-        } else {
-            None
-        };
+    let icon_descriptor = get_icon_descriptor(&entry_path, is_dir);
 
-        let is_dir = match &target_metadata {
-            Some(meta) => meta.is_dir(),
-            None => match &link_metadata_opt {
-                Some(meta) => meta.is_dir(),
-                None => false,
-            },
-        };
+    dir_entries.push(FileEntry {
+      name,
+      path,
+      size_bytes,
+      is_dir,
+      is_symlink,
+      is_hidden,
+      is_system,
+      final_symlink_path,
+      icon_descriptor,
+    });
+  }
 
-        let (is_hidden, is_system) = match &target_metadata {
-            Some(meta) => windows_attrs(meta),
-            None => match &link_metadata_opt {
-                Some(meta) => windows_attrs(meta),
-                None => (false, false),
-            },
-        };
-
-        let size_bytes = if is_dir {
-            0
-        } else if let Some(meta) = &target_metadata {
-            meta.len()
-        } else if let Some(meta) = &link_metadata_opt {
-            meta.len()
-        } else {
-            0
-        };
-
-        let icon_descriptor = get_icon_descriptor(&entry_path, is_dir);
-
-        dir_entries.push(FileEntry {
-            name,
-            path,
-            size_bytes,
-            is_dir,
-            is_symlink,
-            is_hidden,
-            is_system,
-            final_symlink_path,
-            icon_descriptor,
-        });
-    }
-
-    Ok(DirectoryListing {
-        entries: dir_entries,
-        entry_errors: dir_err_entries,
-    })
+  Ok(DirectoryListing { entries: dir_entries, entry_errors: dir_err_entries })
 }
 
 #[cfg(windows)]
 fn windows_attrs(meta: &fs::Metadata) -> (bool, bool) {
-    use std::os::windows::fs::MetadataExt;
-    const FILE_ATTR_HIDDEN: u32 = 0x2;
-    const FILE_ATTR_SYSTEM: u32 = 0x4;
-    let attrs = meta.file_attributes();
-    (
-        (attrs & FILE_ATTR_HIDDEN) != 0,
-        (attrs & FILE_ATTR_SYSTEM) != 0,
-    )
+  use std::os::windows::fs::MetadataExt;
+  const FILE_ATTR_HIDDEN: u32 = 0x2;
+  const FILE_ATTR_SYSTEM: u32 = 0x4;
+  let attrs = meta.file_attributes();
+  ((attrs & FILE_ATTR_HIDDEN) != 0, (attrs & FILE_ATTR_SYSTEM) != 0)
 }
 
 #[cfg(not(windows))]
 fn windows_attrs(meta: &fs::Metadata) -> (bool, bool) {
-    (false, false)
+  (false, false)
 }
