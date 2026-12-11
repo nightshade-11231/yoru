@@ -32,14 +32,6 @@ impl SearchState {
     Ok(guard)
   }
 
-  pub fn clear_items(&self) -> Result<(), ExplorerError> {
-    let mut guard = self.search_items.write().map_err(|_| ExplorerError::LockPoisoned)?;
-
-    guard.clear();
-
-    Ok(())
-  }
-
   pub fn push_items(&self, items: Vec<String>) -> Result<(), ExplorerError> {
     let mut guard = self.search_items.write().map_err(|_| ExplorerError::LockPoisoned)?;
 
