@@ -5,8 +5,10 @@ use tauri_specta::{Builder, collect_commands};
 use windows::Win32::UI::WindowsAndMessaging::{ASFW_ANY, AllowSetForegroundWindow};
 
 use crate::services::cache_service::IconCacheEntries;
+use crate::services::search_service::{SearchResponse, SearchState};
 use crate::store::explorer_errors::ExplorerError;
 use crate::utils::open::ExplorerOpener;
+use crate::utils::search::search_file_entries;
 use crate::utils::{
   get_file_icon::get_file_icon,
   get_sidebar_folders::{SidebarFolder, get_sidebar_folders},
@@ -20,19 +22,31 @@ mod utils;
 
 #[tauri::command]
 #[specta::specta]
-async fn list_dir(path: Option<String>) -> Result<DirectoryListing, ExplorerError> {
+async fn list_dir(
+  path: Option<String>,
+  search_state: State<'_, SearchState>,
+) -> Result<DirectoryListing, ExplorerError> {
   let target: PathBuf = match path {
     Some(p) if !p.trim().is_empty() => PathBuf::from(p),
     _ => dirs::home_dir().ok_or_else(|| ExplorerError::MissingSpecialDir("Home".to_string()))?,
   };
   let target_for_err = target.clone();
 
-  tauri::async_runtime::spawn_blocking(move || list_entries(&target)).await.map_err(|err| {
-    ExplorerError::Io {
-      path: target_for_err.to_string_lossy().into_owned(),
-      reason: format!("blocking task failed: {err}"),
-    }
-  })?
+  let entries =
+    tauri::async_runtime::spawn_blocking(move || list_entries(&target)).await.map_err(|err| {
+      ExplorerError::Io {
+        path: target_for_err.to_string_lossy().into_owned(),
+        reason: format!("Async blocking task failed: {err}"),
+      }
+    })?;
+
+  let listing = entries?;
+
+  let extracted_entries: Vec<String> = listing.entries.iter().map(|ety| ety.path.clone()).collect();
+
+  search_state.push_items(extracted_entries)?;
+
+  Ok(listing)
 }
 
 #[tauri::command]
@@ -87,6 +101,18 @@ fn get_user_info() -> (String, String) {
   (username, hostname)
 }
 
+#[tauri::command]
+#[specta::specta]
+async fn search_command(
+  query: String,
+  request_id: String,
+  search_state: State<'_, SearchState>,
+) -> Result<SearchResponse, ExplorerError> {
+  let items = search_state.get_items()?;
+  let matcher = &search_state.matcher;
+  search_file_entries(50, query, items, matcher, request_id).await
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   let builder = Builder::<tauri::Wry>::new()
@@ -108,6 +134,7 @@ pub fn run() {
     .setup(|app| {
       app.manage(IconCacheEntries::new(1024));
       app.manage(ExplorerOpener::new());
+      app.manage(SearchState::new());
       Ok(())
     })
     .invoke_handler(builder.invoke_handler())

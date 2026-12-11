@@ -16,6 +16,8 @@ pub enum ExplorerError {
   PermissionDenied { path: String, reason: String },
   #[error("I/O error on '{path}', {reason}")]
   Io { path: String, reason: String },
+  #[error("A Mutex (Mutually Exclusive) lock or RwLock (Read-Write Lock) was poisoned")]
+  LockPoisoned,
 }
 
 impl ExplorerError {

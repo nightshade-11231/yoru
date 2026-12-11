@@ -1,16 +1,16 @@
-use std::sync::Mutex;
+use std::sync::{Mutex, RwLockReadGuard};
 
 use nucleo_matcher::{Matcher, Utf32Str, pattern::Pattern};
 
-use crate::services::search_service::SearchResponse;
+use crate::{services::search_service::SearchResponse, store::explorer_errors::ExplorerError};
 
 pub async fn search_file_entries(
   limit: usize,
   query: String,
-  items: Vec<String>,
-  mtx_matcher: Mutex<Matcher>,
+  items: RwLockReadGuard<'_, Vec<String>>,
+  mtx_matcher: &Mutex<Matcher>,
   request_id: String,
-) -> Result<SearchResponse, String> {
+) -> Result<SearchResponse, ExplorerError> {
   if query.trim().is_empty() {
     let initial: Vec<String> = items.iter().take(limit).cloned().collect();
 
@@ -22,7 +22,7 @@ pub async fn search_file_entries(
     nucleo_matcher::pattern::CaseMatching::Smart,
     nucleo_matcher::pattern::Normalization::Smart,
   );
-  let mut matcher = mtx_matcher.lock().map_err(|_| "The matcher lock was poisoned".to_string())?;
+  let mut matcher = mtx_matcher.lock().map_err(|_| ExplorerError::LockPoisoned)?;
   let mut char_buf = Vec::new();
 
   let mut matches: Vec<(&String, u32)> = items
