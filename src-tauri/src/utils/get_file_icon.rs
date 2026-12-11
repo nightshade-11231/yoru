@@ -158,7 +158,7 @@ pub fn get_file_icon(
   let mut rgba_buf = Vec::with_capacity(pixel_count * 4);
   let mut has_nonzero_alpha = false;
 
-  for chunk in bgra_buf.chunks_exact(4) {
+  for chunk in bgra_buf.as_chunks::<4>().0 {
     let b = chunk[0];
     let g = chunk[1];
     let r = chunk[2];
@@ -171,7 +171,7 @@ pub fn get_file_icon(
   }
 
   if !has_nonzero_alpha {
-    for px in rgba_buf.chunks_exact_mut(4) {
+    for px in rgba_buf.as_chunks_mut::<4>().0 {
       px[3] = 255;
     }
   }
