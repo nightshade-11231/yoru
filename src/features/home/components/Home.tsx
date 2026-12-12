@@ -11,6 +11,7 @@ import {
 } from "../../../types/tauri";
 import { MSIcon } from "../../../utils/components/Icon";
 import { iconTable } from "../../stores/homeData";
+import { useNavigationHistory } from "../hooks/useNavigationHistory";
 import { ExplorerErrorHandler } from "./ExplorerErrorHandler";
 import { FileEntry } from "./FileEntry";
 
@@ -35,76 +36,22 @@ export const Home = () => {
 	const [sidebarFolders, setSidebarFolders] = useState<SidebarFolder[]>();
 	const [userHostString, setUserHostString] = useState<string>();
 	const [showPatternWaves, setShowPatternWaves] = useState(false);
-	const [navigationHistory, setNavigationHistory] = useState<
-		Array<string | null>
-	>(() => {
-		const saved = sessionStorage.getItem("navHst");
-		const history = saved ? JSON.parse(saved) : [];
-
-		return history;
-	});
-	const [navigationIndex, setNavigationIndex] = useState<number>(() => {
-		const saved = sessionStorage.getItem("navIdx");
-		const idx = saved ? (parseInt(saved, 10) ?? 0) : 0;
-
-		return idx;
-	});
-	const [currentDirectory, setCurrentDirectory] = useState<string | null>(
-		() => {
-			const target =
-				navigationHistory[navigationIndex] ??
-				sidebarFolders?.find((folder) => folder.id === "home")?.path ??
-				null;
-
-			navigationHistory.push(target);
-
-			return target;
-		},
-	);
 
 	const { settings } = useSettings();
 	const { showHiddenFiles } = settings;
+
+	const {
+		forwardNavigationDisabled,
+		backwardNavigationDisabled,
+		currentDirectory,
+		moveInHistory,
+		moveInHistoryWithoutPush,
+	} = useNavigationHistory();
 
 	const getUserHostString = async () => {
 		const userHostArray = await commands.getUserInfo();
 
 		setUserHostString(`${userHostArray[0]}@${userHostArray[1]}`);
-	};
-
-	const moveInHistory = (path: string | null, forward: boolean) => {
-		const homePath = sidebarFolders?.find(
-			(folder) => folder.id === "home",
-		)?.path;
-		const targetPath = path === homePath ? null : path;
-		const newIdx = forward
-			? navigationIndex + (navigationHistory.at(-1) !== targetPath ? 1 : 0)
-			: Math.max(0, navigationIndex - 1);
-
-		if (forward) {
-			if (navigationHistory.at(-1) !== targetPath) {
-				if (navigationIndex !== navigationHistory.length) {
-					const currentHst = navigationHistory;
-					currentHst.splice(navigationIndex + 1);
-
-					setNavigationHistory(currentHst);
-				}
-
-				navigationHistory.push(targetPath);
-				setNavigationIndex(newIdx);
-			}
-		}
-
-		if (!forward) setNavigationIndex(newIdx);
-
-		setNavigationHistory(navigationHistory);
-		setCurrentDirectory(navigationHistory[newIdx]);
-	};
-
-	const moveInHistoryWithoutPush = () => {
-		const newIdx = navigationIndex + 1;
-
-		setNavigationIndex(newIdx);
-		setCurrentDirectory(navigationHistory[newIdx]);
 	};
 
 	const execute = async (path: string) => {
@@ -186,11 +133,6 @@ export const Home = () => {
 		return () => window.clearTimeout(timeoutId);
 	}, []);
 
-	useEffect(() => {
-		sessionStorage.setItem("navIdx", String(navigationIndex));
-		sessionStorage.setItem("navHst", JSON.stringify(navigationHistory));
-	}, [navigationHistory, navigationIndex]);
-
 	const displayedDirectory =
 		currentDirectory ??
 		sidebarFolders?.find((folder) => folder.id === "home")?.path ??
@@ -200,11 +142,6 @@ export const Home = () => {
 		entries?.entries.filter((ent) => ent.is_hidden && ent.is_system) ?? [];
 	const normalEntries =
 		entries?.entries.filter((ent) => !ent.is_hidden && !ent.is_system) ?? [];
-
-	const forwardNavigationDisabled =
-		navigationIndex === navigationHistory.length - 1;
-	const backwardNavigationDisabled =
-		navigationHistory.length === 0 || navigationIndex === 0;
 
 	return (
 		<div className="w-full h-screen">
@@ -303,7 +240,16 @@ export const Home = () => {
 					<aside className="flex flex-col gap-2 max-w-60 w-full">
 						{sidebarFolders?.map((folder) => (
 							<button
-								onClick={() => moveInHistory(folder.path, true)}
+								onClick={() => {
+									if (
+										folder.path ===
+										sidebarFolders.find((folder) => folder.id === "home")?.path
+									) {
+										moveInHistory(null, true);
+									} else {
+										moveInHistory(folder.path, true);
+									}
+								}}
 								key={folder.id}
 								type="button"
 								className="py-1.5 px-3 bg-neutral-50/10 backdrop-blur-lg border-neutral-50/10 border rounded-md flex flex-row items-center gap-2 justify-start hover:bg-neutral-50/15 transition-colors duration-250 hover:text-purple-400"
