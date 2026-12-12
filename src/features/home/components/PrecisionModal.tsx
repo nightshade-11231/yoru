@@ -1,3 +1,3 @@
 export const PrecisionModal = () => {
-  return <div>PrecisionModal</div>
-}
+	return <div>PrecisionModal</div>;
+};
