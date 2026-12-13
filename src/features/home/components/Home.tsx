@@ -15,7 +15,7 @@ import { useNavigationHistory } from "../hooks/useNavigationHistory";
 import { ExplorerErrorHandler } from "./ExplorerErrorHandler";
 import { FileEntry } from "./FileEntry";
 
-const GhostFibers = lazy(() => import("@/utils/components/GhostFibers"));
+const AeroShards = lazy(() => import("@/components/AeroShards"));
 
 const entryListVariants = {
 	hidden: {
@@ -35,7 +35,7 @@ export const Home = () => {
 	const [modalError, setModalError] = useState<string | null>();
 	const [sidebarFolders, setSidebarFolders] = useState<SidebarFolder[]>();
 	const [userHostString, setUserHostString] = useState<string>();
-	const [showPatternWaves, setShowPatternWaves] = useState(false);
+	const [showBackground, setShowBackground] = useState(false);
 
 	const { settings } = useSettings();
 	const { showHiddenFiles } = settings;
@@ -129,7 +129,7 @@ export const Home = () => {
 	}, []);
 
 	useEffect(() => {
-		const timeoutId = window.setTimeout(() => setShowPatternWaves(true), 150);
+		const timeoutId = window.setTimeout(() => setShowBackground(true), 100);
 		return () => window.clearTimeout(timeoutId);
 	}, []);
 
@@ -145,44 +145,33 @@ export const Home = () => {
 
 	return (
 		<div className="w-full h-screen">
-			{showPatternWaves && (
+			{showBackground && (
 				<Suspense fallback={null}>
-					<GhostFibers
-						glowColor="#8b5cf6"
-						layers={3}
-						twist={1.2}
-						threads={72}
-						fiberStyle="dots"
-						depthOfField={0.85}
-						hoverEffect="focus"
-						intro
-						mouseInteraction
-						lineColor="#dfd1fc"
-						secondaryColor="#6f4ac5"
-						gradient="depth"
-						waves={1}
-						volume={0.7}
-						spread={1}
-						scale={1}
-						rotation={18}
-						perspective={0.65}
-						density={1}
-						thickness={1}
-						tips={0}
-						foldGlow={1}
-						speed={0.5}
-						flow={0.4}
-						rollSpeed={0.15}
-						focusDepth={0}
-						particles={0.5}
-						sparkle={0.5}
-						glow={0.8}
-						brightness={1}
+					<AeroShards
+						shardColor="#896ABD"
+						accentColor="#A855F7"
+						placement="full"
+						material="chrome"
+						markers="dots"
+						count={1300}
+						depthOfField={0.75}
 						vignette={0.3}
-						grain={0.06}
-						mouseStrength={1}
+						mouseInteraction
 						pulseOnClick
+						holdToGather={false}
 						lightMode={false}
+						shardSize={1}
+						spread={1}
+						twist={1}
+						billow={1}
+						speed={1}
+						scale={1}
+						glow={0.35}
+						grain={0.06}
+						intro
+						mouseStrength={0.6}
+						parallax={0.5}
+						paused={false}
 					/>
 				</Suspense>
 			)}
@@ -194,7 +183,7 @@ export const Home = () => {
 							disabled={backwardNavigationDisabled}
 							onClick={() => moveInHistory(null, false)}
 							className={cn(
-								"p-1.5 grid place-items-center bg-neutral-50/10 backdrop-blur-lg rounded-md shadow-neutral-50/15 w-fit shadow-2xl border-neutral-50/10 border hover:bg-neutral-50/15 transition-colors duration-250",
+								"p-1.5 grid place-items-center bg-neutral-50/5 backdrop-blur-lg rounded-md shadow-neutral-50/10 w-fit shadow-2xl border-neutral-50/5 border hover:bg-neutral-50/10 transition-colors duration-250",
 								backwardNavigationDisabled &&
 									"bg-neutral-50/5 border-neutral-50/5 text-neutral-400 hover:bg-neutral-50/5 hover:border-neutral-50/5 cursor-not-allowed",
 							)}
@@ -206,7 +195,7 @@ export const Home = () => {
 							disabled={forwardNavigationDisabled}
 							onClick={moveInHistoryWithoutPush}
 							className={cn(
-								"p-1.5 grid place-items-center bg-neutral-50/10 backdrop-blur-lg rounded-md shadow-neutral-50/15 w-fit shadow-2xl border-neutral-50/10 border hover:bg-neutral-50/15 transition-colors duration-250",
+								"p-1.5 grid place-items-center bg-neutral-50/5 backdrop-blur-lg rounded-md shadow-neutral-50/10 w-fit shadow-2xl border-neutral-50/5 border hover:bg-neutral-50/10 transition-colors duration-250",
 								forwardNavigationDisabled &&
 									"bg-neutral-50/5 border-neutral-50/5 text-neutral-400 hover:bg-neutral-50/5 hover:border-neutral-50/5 cursor-not-allowed",
 							)}
@@ -216,7 +205,7 @@ export const Home = () => {
 					</div>
 					<motion.div
 						layout
-						className="py-2 px-4 bg-neutral-50/10 backdrop-blur-lg rounded-md shadow-neutral-50/15 w-fit shadow-2xl border-neutral-50/10 border overflow-x-clip"
+						className="py-2 px-4 bg-neutral-50/5 backdrop-blur-lg rounded-md shadow-neutral-50/10 w-fit shadow-2xl border-neutral-50/5 border overflow-x-clip"
 					>
 						<AnimatePresence>
 							{displayedDirectory ? (
@@ -236,8 +225,8 @@ export const Home = () => {
 						</AnimatePresence>
 					</motion.div>
 				</header>
-				<div className="w-full flex flex-row gap-6 flex-1 min-h-0 pb-4 h-full">
-					<aside className="flex flex-col gap-2 max-w-60 w-full">
+				<div className="w-full flex flex-row flex-1 min-h-0 pb-4 h-full">
+					<aside className="flex flex-col max-w-60 w-full py-1.5 bg-neutral-50/5 backdrop-blur-lg border-neutral-50/5 border rounded-md">
 						{sidebarFolders?.map((folder) => (
 							<button
 								onClick={() => {
@@ -252,7 +241,7 @@ export const Home = () => {
 								}}
 								key={folder.id}
 								type="button"
-								className="py-1.5 px-3 bg-neutral-50/10 backdrop-blur-lg border-neutral-50/10 border rounded-md flex flex-row items-center gap-2 justify-start hover:bg-neutral-50/15 transition-colors duration-250 hover:text-purple-400"
+								className="py-1.5 flex flex-row items-center gap-2 select-none w-full rounded-md transition-colors hover:bg-neutral-50/10 px-3 hover:text-purple-400"
 							>
 								<p className="text-neutral-50">{folder.label}</p>
 								<MSIcon
@@ -265,7 +254,7 @@ export const Home = () => {
 					</aside>
 					<div
 						className={cn(
-							"flex flex-col overflow-y-scroll scrollbar-none min-h-0 flex-1 h-full items-center",
+							"flex flex-col overflow-y-scroll scrollbar-none min-h-0 flex-1 h-full items-center bg-neutral-50/5 transition-colors p-2 backdrop-blur-lg border-neutral-50/5 border",
 							error && "justify-center",
 						)}
 					>
@@ -274,7 +263,8 @@ export const Home = () => {
 								variants={entryListVariants}
 								initial="hidden"
 								animate="visible"
-								className="flex flex-col gap-1.5 relative z-40 w-full"
+								style={{ borderRadius: "6px" }}
+								className="flex flex-col relative z-40 w-full"
 							>
 								{normalEntries.map((entry) => (
 									<FileEntry
@@ -297,7 +287,7 @@ export const Home = () => {
 										initial="hidden"
 										animate="visible"
 										exit="hidden"
-										className="flex flex-col gap-1.5 relative z-40 w-full"
+										className="flex flex-col relative z-40 w-full"
 									>
 										{hiddenEntries.map((entry) => (
 											<FileEntry

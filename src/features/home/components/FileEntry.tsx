@@ -64,15 +64,16 @@ export const FileEntry = ({ entry, onDoubleClick }: Props) => {
 	]);
 
 	return (
-		<motion.div
+		<motion.button
 			onMouseEnter={() => setHovered(true)}
 			onMouseLeave={() => setHovered(false)}
 			onDoubleClick={() => onDoubleClick(entry.path, entry.is_dir)}
+			layout="preserve-aspect"
 			variants={fileEntryVariants}
 			className={cn(
-				"py-1.5 px-4 rounded-md bg-neutral-800/50 backdrop-blur-lg transition-colors flex flex-row items-center gap-2 select-none w-full",
+				"py-1.5 px-4 flex flex-row items-center gap-2 select-none w-full rounded-md transition-colors",
 				isHidden && "text-neutral-400",
-				hovered && "file-entry bg-neutral-700/50",
+				hovered && "file-entry bg-neutral-50/10",
 			)}
 		>
 			{fileIcon ? (
@@ -92,6 +93,6 @@ export const FileEntry = ({ entry, onDoubleClick }: Props) => {
 			<p className="font-mono ml-auto flex flex-row items-center gap-2 text-sm">
 				{entry.is_dir ? "Directory" : `${fileSize} ${bytePrecision}`}
 			</p>
-		</motion.div>
+		</motion.button>
 	);
 };
