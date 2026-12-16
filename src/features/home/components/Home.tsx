@@ -1,6 +1,5 @@
-import { cn } from "cn";
 import "material-symbols/outlined.css";
-import { AnimatePresence, motion, stagger } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useSettings } from "../../../context/Settings";
 import {
@@ -10,24 +9,12 @@ import {
 	type SidebarFolder,
 } from "../../../types/tauri";
 import { MSIcon } from "../../../utils/components/Icon";
-import { iconTable } from "../../stores/homeData";
 import { useNavigationHistory } from "../hooks/useNavigationHistory";
-import { ExplorerErrorHandler } from "./ExplorerErrorHandler";
-import { FileEntry } from "./FileEntry";
+import { ExplorerEntries } from "./ExplorerEntries";
+import { HomeHeader } from "./HomeHeader";
+import { HomeSidebar } from "./HomeSidebar";
 
 const AeroShards = lazy(() => import("@/components/AeroShards"));
-
-const entryListVariants = {
-	hidden: {
-		opacity: 0,
-	},
-	visible: {
-		opacity: 1,
-		transition: {
-			delayChildren: stagger(0.02),
-		},
-	},
-};
 
 export const Home = () => {
 	const [entries, setEntries] = useState<DirectoryListing_Serialize>();
@@ -38,7 +25,6 @@ export const Home = () => {
 	const [showBackground, setShowBackground] = useState(false);
 
 	const { settings } = useSettings();
-	const { showHiddenFiles } = settings;
 
 	const {
 		forwardNavigationDisabled,
@@ -138,11 +124,6 @@ export const Home = () => {
 		sidebarFolders?.find((folder) => folder.id === "home")?.path ??
 		"";
 
-	const hiddenEntries =
-		entries?.entries.filter((ent) => ent.is_hidden && ent.is_system) ?? [];
-	const normalEntries =
-		entries?.entries.filter((ent) => !ent.is_hidden && !ent.is_system) ?? [];
-
 	return (
 		<div className="w-full h-screen">
 			{showBackground && (
@@ -176,135 +157,25 @@ export const Home = () => {
 				</Suspense>
 			)}
 			<div className="absolute top-0 left-0 w-full max-h-screen h-full flex flex-col px-6">
-				<header className="py-4 flex items-center gap-2 justify-center relative">
-					<div className="flex flex-row items-center gap-2 absolute left-0">
-						<button
-							type="button"
-							disabled={backwardNavigationDisabled}
-							onClick={() => moveInHistory(null, false)}
-							className={cn(
-								"p-1.5 grid place-items-center bg-neutral-50/5 backdrop-blur-lg rounded-md shadow-neutral-50/10 w-fit shadow-2xl border-neutral-50/5 border hover:bg-neutral-50/10 transition-colors duration-250",
-								backwardNavigationDisabled &&
-									"bg-neutral-50/5 border-neutral-50/5 text-neutral-400 hover:bg-neutral-50/5 hover:border-neutral-50/5 cursor-not-allowed",
-							)}
-						>
-							<MSIcon name="arrow_back" size={18}></MSIcon>
-						</button>
-						<button
-							type="button"
-							disabled={forwardNavigationDisabled}
-							onClick={moveInHistoryWithoutPush}
-							className={cn(
-								"p-1.5 grid place-items-center bg-neutral-50/5 backdrop-blur-lg rounded-md shadow-neutral-50/10 w-fit shadow-2xl border-neutral-50/5 border hover:bg-neutral-50/10 transition-colors duration-250",
-								forwardNavigationDisabled &&
-									"bg-neutral-50/5 border-neutral-50/5 text-neutral-400 hover:bg-neutral-50/5 hover:border-neutral-50/5 cursor-not-allowed",
-							)}
-						>
-							<MSIcon name="arrow_forward" size={18}></MSIcon>
-						</button>
-					</div>
-					<motion.div
-						layout
-						className="py-2 px-4 bg-neutral-50/5 backdrop-blur-lg rounded-md shadow-neutral-50/10 w-fit shadow-2xl border-neutral-50/5 border overflow-x-clip"
-					>
-						<AnimatePresence>
-							{displayedDirectory ? (
-								<motion.p
-									layout="position"
-									initial={{ opacity: 0, y: 5 }}
-									animate={{ opacity: 1, y: 0 }}
-								>
-									<span className="font-mono text-neutral-400 font-bold">
-										{userHostString} •{" "}
-									</span>
-									{displayedDirectory}
-								</motion.p>
-							) : (
-								<p className="invisible">placeholder</p>
-							)}
-						</AnimatePresence>
-					</motion.div>
-				</header>
+				<HomeHeader
+					backwardNavigationDisabled={backwardNavigationDisabled}
+					forwardNavigationDisabled={forwardNavigationDisabled}
+					userHostString={userHostString}
+					moveInHistory={moveInHistory}
+					moveInHistoryWithoutPush={moveInHistoryWithoutPush}
+					displayedDirectory={displayedDirectory}
+				></HomeHeader>
 				<div className="w-full flex flex-row flex-1 min-h-0 pb-4 h-full">
-					<aside className="flex flex-col max-w-60 w-full py-1.5 bg-neutral-50/5 backdrop-blur-lg border-neutral-50/5 border rounded-md">
-						{sidebarFolders?.map((folder) => (
-							<button
-								onClick={() => {
-									if (
-										folder.path ===
-										sidebarFolders.find((folder) => folder.id === "home")?.path
-									) {
-										moveInHistory(null, true);
-									} else {
-										moveInHistory(folder.path, true);
-									}
-								}}
-								key={folder.id}
-								type="button"
-								className="py-1.5 flex flex-row items-center gap-2 select-none w-full rounded-md transition-colors hover:bg-neutral-50/10 px-3 hover:text-purple-400"
-							>
-								<p className="text-neutral-50">{folder.label}</p>
-								<MSIcon
-									size={18}
-									name={iconTable[folder.id as string]}
-									className="ml-auto"
-								></MSIcon>
-							</button>
-						))}
-					</aside>
-					<div
-						className={cn(
-							"flex flex-col overflow-y-scroll scrollbar-none min-h-0 flex-1 h-full items-center bg-neutral-50/5 transition-colors p-2 backdrop-blur-lg border-neutral-50/5 border",
-							error && "justify-center",
-						)}
-					>
-						{!error ? (
-							<motion.div
-								variants={entryListVariants}
-								initial="hidden"
-								animate="visible"
-								style={{ borderRadius: "6px" }}
-								className="flex flex-col relative z-40 w-full"
-							>
-								{normalEntries.map((entry) => (
-									<FileEntry
-										key={entry.path}
-										entry={entry}
-										onDoubleClick={handleDoubleClick}
-									/>
-								))}
-							</motion.div>
-						) : (
-							<ExplorerErrorHandler
-								explorerError={error}
-							></ExplorerErrorHandler>
-						)}
-						<AnimatePresence>
-							{showHiddenFiles ? (
-								!error ? (
-									<motion.div
-										variants={entryListVariants}
-										initial="hidden"
-										animate="visible"
-										exit="hidden"
-										className="flex flex-col relative z-40 w-full"
-									>
-										{hiddenEntries.map((entry) => (
-											<FileEntry
-												key={entry.path}
-												entry={entry}
-												onDoubleClick={handleDoubleClick}
-											/>
-										))}
-									</motion.div>
-								) : (
-									<ExplorerErrorHandler
-										explorerError={error}
-									></ExplorerErrorHandler>
-								)
-							) : null}
-						</AnimatePresence>
-					</div>
+					<HomeSidebar
+						moveInHistory={moveInHistory}
+						sidebarFolders={sidebarFolders}
+					></HomeSidebar>
+					<ExplorerEntries
+						error={error}
+						entries={entries}
+						handleDoubleClick={handleDoubleClick}
+						settings={settings}
+					></ExplorerEntries>
 				</div>
 				<AnimatePresence>
 					{modalError && (
