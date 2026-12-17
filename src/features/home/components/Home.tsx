@@ -1,5 +1,5 @@
 import "material-symbols/outlined.css";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useSettings } from "../../../context/Settings";
 import {
@@ -8,8 +8,8 @@ import {
 	type ExplorerError,
 	type SidebarFolder,
 } from "../../../types/tauri";
-import { MSIcon } from "../../../utils/components/Icon";
 import { useNavigationHistory } from "../hooks/useNavigationHistory";
+import { ModalError } from "./ErrorModal";
 import { ExplorerEntries } from "./ExplorerEntries";
 import { HomeHeader } from "./HomeHeader";
 import { HomeSidebar } from "./HomeSidebar";
@@ -22,7 +22,7 @@ export const Home = () => {
 	const [modalError, setModalError] = useState<string | null>();
 	const [sidebarFolders, setSidebarFolders] = useState<SidebarFolder[]>();
 	const [userHostString, setUserHostString] = useState<string>();
-	const [showBackground, setShowBackground] = useState(false);
+	const [showBackground, setShowBackground] = useState<boolean>(false);
 
 	const { settings } = useSettings();
 
@@ -90,20 +90,14 @@ export const Home = () => {
 
 	useEffect(() => {
 		let active = true;
-
-		commands
-			.listSidebarFolders()
-			.then((folders) => {
-				if (active) {
-					setSidebarFolders(folders);
-				}
-			})
-			.catch((error: unknown) => {
-				if (active) {
-					console.error("Failed to list sidebar folders", error);
-				}
-			});
-
+		(async () => {
+			try {
+				const folders = await commands.listSidebarFolders();
+				if (active) setSidebarFolders(folders);
+			} catch (error) {
+				if (active) console.error("Failed to list sidebar folders", error);
+			}
+		})();
 		return () => {
 			active = false;
 		};
@@ -179,22 +173,10 @@ export const Home = () => {
 				</div>
 				<AnimatePresence>
 					{modalError && (
-						<motion.button
-							initial={{ opacity: 0 }}
-							animate={{ opacity: 1 }}
-							exit={{ opacity: 0 }}
-							type="button"
-							onClick={() => setModalError(null)}
-							className="flex flex-col gap-4 justify-center items-center w-full h-screen bg-neutral-950/50 backdrop-blur-lg absolute top-0 left-0 z-50"
-						>
-							<MSIcon name="bug_report" size={56}></MSIcon>
-							<div className="flex flex-col gap-1 text-center">
-								<h1 className="text-2xl font-bold">
-									Yoru encountered an error.
-								</h1>
-								<p>{modalError}</p>
-							</div>
-						</motion.button>
+						<ModalError
+							error={modalError}
+							onClose={() => setModalError(null)}
+						></ModalError>
 					)}
 				</AnimatePresence>
 			</div>
