@@ -8,7 +8,7 @@ export const useModal = () => {
 
 	const ref = useRef<HTMLElement>(null);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: it's just not standard m8
+	// biome-ignore lint/correctness/useExhaustiveDependencies: only isOpen is needed
 	useEffect(() => {
 		if (!isOpen) return;
 
