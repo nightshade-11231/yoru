@@ -30,6 +30,7 @@ export const Home = () => {
 		forwardNavigationDisabled,
 		backwardNavigationDisabled,
 		currentDirectory,
+		navigationHistory,
 		moveInHistory,
 		moveInHistoryWithoutPush,
 	} = useNavigationHistory();
@@ -154,6 +155,7 @@ export const Home = () => {
 				<HomeHeader
 					backwardNavigationDisabled={backwardNavigationDisabled}
 					forwardNavigationDisabled={forwardNavigationDisabled}
+					navigationHistory={navigationHistory}
 					userHostString={userHostString}
 					moveInHistory={moveInHistory}
 					moveInHistoryWithoutPush={moveInHistoryWithoutPush}

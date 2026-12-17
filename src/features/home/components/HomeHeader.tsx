@@ -1,10 +1,12 @@
 import { cn } from "cn";
 import { AnimatePresence, motion } from "motion/react";
 import { MSIcon } from "@/utils/components/Icon";
+import { NavigationHistoryDropdown } from "./NavigationHistoryDropdown";
 
 type HomeHeaderProps = {
 	backwardNavigationDisabled: boolean;
 	forwardNavigationDisabled: boolean;
+	navigationHistory: Array<string | null>;
 	moveInHistory: (path: string | null, forward: boolean) => void;
 	moveInHistoryWithoutPush: () => void;
 	displayedDirectory: string;
@@ -14,6 +16,7 @@ type HomeHeaderProps = {
 export const HomeHeader = ({
 	backwardNavigationDisabled,
 	forwardNavigationDisabled,
+	navigationHistory,
 	moveInHistory,
 	moveInHistoryWithoutPush,
 	displayedDirectory,
@@ -22,6 +25,10 @@ export const HomeHeader = ({
 	return (
 		<header className="py-4 flex items-center gap-2 justify-center relative">
 			<div className="flex flex-row items-center gap-2 absolute left-0">
+				<NavigationHistoryDropdown
+					navigationHistory={navigationHistory}
+					onSelectPath={(path) => moveInHistory(path, true)}
+				/>
 				<button
 					type="button"
 					disabled={backwardNavigationDisabled}

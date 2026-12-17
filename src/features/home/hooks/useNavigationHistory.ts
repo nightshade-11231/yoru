@@ -59,6 +59,7 @@ export const useNavigationHistory = () => {
 
 	return {
 		currentDirectory,
+		navigationHistory,
 		moveInHistory,
 		moveInHistoryWithoutPush,
 		forwardNavigationDisabled,
