@@ -40,7 +40,7 @@ export const ExplorerEntries = ({
 	return (
 		<div
 			className={cn(
-				"flex flex-col overflow-y-scroll scrollbar-none min-h-0 flex-1 h-full items-center bg-neutral-50/5 transition-colors p-2 backdrop-blur-lg border-neutral-50/5 border",
+				"flex flex-col overflow-y-scroll scrollbar-none min-h-0 flex-1 h-full items-center bg-neutral-50/5 transition-colors duration-100 p-2 backdrop-blur-lg border-neutral-50/5 border rounded-md",
 				error && "justify-center",
 			)}
 		>
@@ -49,7 +49,6 @@ export const ExplorerEntries = ({
 					variants={entryListVariants}
 					initial="hidden"
 					animate="visible"
-					style={{ borderRadius: "6px" }}
 					className="flex flex-col relative z-40 w-full"
 				>
 					{normalEntries.map((entry) => (

@@ -26,7 +26,7 @@ export const HomeHeader = ({
 		<header className="py-4 flex items-center gap-2 justify-center relative">
 			<div className="flex flex-row items-center gap-2 absolute left-0">
 				<NavigationHistoryDropdown
-					navigationHistory={navigationHistory}
+					navigationHistory={navigationHistory.slice(0, 15)}
 					onSelectPath={(path) => moveInHistory(path, true)}
 				/>
 				<button
@@ -34,7 +34,7 @@ export const HomeHeader = ({
 					disabled={backwardNavigationDisabled}
 					onClick={() => moveInHistory(null, false)}
 					className={cn(
-						"p-1.5 grid place-items-center bg-neutral-50/5 backdrop-blur-lg rounded-md shadow-neutral-50/10 w-fit shadow-2xl border-neutral-50/5 border hover:bg-neutral-50/10 transition-colors duration-250",
+						"p-1.5 grid place-items-center bg-neutral-50/5 backdrop-blur-lg rounded-md shadow-neutral-50/10 w-fit shadow-2xl border-neutral-50/5 border hover:bg-neutral-50/10 transition-colors duration-100",
 						backwardNavigationDisabled &&
 							"bg-neutral-50/5 border-neutral-50/5 text-neutral-400 hover:bg-neutral-50/5 hover:border-neutral-50/5 cursor-not-allowed",
 					)}
@@ -46,7 +46,7 @@ export const HomeHeader = ({
 					disabled={forwardNavigationDisabled}
 					onClick={moveInHistoryWithoutPush}
 					className={cn(
-						"p-1.5 grid place-items-center bg-neutral-50/5 backdrop-blur-lg rounded-md shadow-neutral-50/10 w-fit shadow-2xl border-neutral-50/5 border hover:bg-neutral-50/10 transition-colors duration-250",
+						"p-1.5 grid place-items-center bg-neutral-50/5 backdrop-blur-lg rounded-md shadow-neutral-50/10 w-fit shadow-2xl border-neutral-50/5 border hover:bg-neutral-50/10 transition-colors duration-100",
 						forwardNavigationDisabled &&
 							"bg-neutral-50/5 border-neutral-50/5 text-neutral-400 hover:bg-neutral-50/5 hover:border-neutral-50/5 cursor-not-allowed",
 					)}

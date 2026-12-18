@@ -6,7 +6,7 @@ export const useModal = () => {
 	const close = () => setOpen(false);
 	const open = () => setOpen(true);
 
-	const ref = useRef<HTMLElement>(null);
+	const ref = useRef<HTMLDivElement>(null);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: only isOpen is needed
 	useEffect(() => {
