@@ -26,7 +26,12 @@ export const HomeHeader = ({
 		<header className="py-4 flex items-center gap-2 justify-center relative">
 			<div className="flex flex-row items-center gap-2 absolute left-0">
 				<NavigationHistoryDropdown
-					navigationHistory={navigationHistory.slice(0, 15)}
+					navigationHistory={navigationHistory
+						.slice(
+							Math.max(0, navigationHistory.length - 15),
+							navigationHistory.length,
+						)
+						.toReversed()}
 					onSelectPath={(path) => moveInHistory(path, true)}
 				/>
 				<button

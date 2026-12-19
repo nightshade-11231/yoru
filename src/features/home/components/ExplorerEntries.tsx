@@ -12,7 +12,7 @@ const entryListVariants = {
 	visible: {
 		opacity: 1,
 		transition: {
-			delayChildren: stagger(0.02),
+			delayChildren: stagger(0.01),
 		},
 	},
 };
