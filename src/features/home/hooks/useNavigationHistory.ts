@@ -23,26 +23,23 @@ export const useNavigationHistory = () => {
 
 	const moveInHistory = (path: string | null, forward: boolean) => {
 		const newIdx = forward
-			? navigationIndex + (navigationHistory.at(-1) !== path ? 1 : 0)
+			? navigationIndex + (navigationHistory[navigationIndex] !== path ? 1 : 0)
 			: Math.max(0, navigationIndex - 1);
 
 		if (forward) {
-			if (navigationHistory.at(-1) !== path) {
-				if (navigationIndex !== navigationHistory.length) {
-					const currentHst = navigationHistory;
-					currentHst.splice(navigationIndex + 1);
+			const currentPath = navigationHistory[navigationIndex];
 
-					setNavigationHistory(currentHst);
-				}
+			if (currentPath === path) return;
 
-				navigationHistory.push(path);
-				setNavigationIndex(newIdx);
-			}
+			const newHistory = [
+				...navigationHistory.slice(0, navigationIndex + 1),
+				path,
+			];
+
+			setNavigationHistory(newHistory);
 		}
 
-		if (!forward) setNavigationIndex(newIdx);
-
-		setNavigationHistory(navigationHistory);
+		setNavigationIndex(newIdx);
 	};
 
 	const moveInHistoryWithoutPush = () => {
