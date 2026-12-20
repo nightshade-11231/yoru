@@ -14,7 +14,7 @@ import { ExplorerEntries } from "./ExplorerEntries";
 import { HomeHeader } from "./HomeHeader";
 import { HomeSidebar } from "./HomeSidebar";
 
-const AeroShards = lazy(() => import("@/components/AeroShards"));
+const GhostFibers = lazy(() => import("@/components/GhostFibers"));
 
 export const Home = () => {
 	const [entries, setEntries] = useState<DirectoryListing_Serialize>();
@@ -123,31 +123,42 @@ export const Home = () => {
 		<div className="w-full h-screen">
 			{showBackground && (
 				<Suspense fallback={null}>
-					<AeroShards
-						shardColor="#896ABD"
-						accentColor="#A855F7"
-						placement="full"
-						material="chrome"
-						markers="dots"
-						count={1300}
-						depthOfField={0.75}
-						vignette={0.3}
-						mouseInteraction
-						pulseOnClick
-						holdToGather={false}
-						lightMode={false}
-						shardSize={1}
-						spread={1}
-						twist={1}
-						billow={1}
-						speed={1}
-						scale={1}
-						glow={0.35}
-						grain={0.06}
+					<GhostFibers
+						glowColor="#3b6bff"
+						layers={2}
+						twist={1.8}
+						threads={116}
+						fiberStyle="lines"
+						depthOfField={1.1}
+						hoverEffect="focus"
 						intro
-						mouseStrength={0.6}
-						parallax={0.5}
-						paused={false}
+						mouseInteraction
+						lineColor="#dff4ff"
+						secondaryColor="#22d3ee"
+						gradient="across"
+						waves={0.85}
+						volume={1.5}
+						spread={1}
+						scale={1}
+						rotation={-29}
+						perspective={0.65}
+						density={1.5}
+						thickness={1}
+						tips={0.85}
+						foldGlow={1}
+						speed={0.5}
+						flow={0.25}
+						rollSpeed={0.15}
+						focusDepth={0.2}
+						particles={0.5}
+						sparkle={1}
+						glow={1.5}
+						brightness={1}
+						vignette={0.3}
+						grain={0.06}
+						mouseStrength={1}
+						pulseOnClick
+						lightMode={false}
 					/>
 				</Suspense>
 			)}
@@ -160,6 +171,7 @@ export const Home = () => {
 					moveInHistory={moveInHistory}
 					moveInHistoryWithoutPush={moveInHistoryWithoutPush}
 					displayedDirectory={displayedDirectory}
+					currentDirectory={currentDirectory}
 				></HomeHeader>
 				<div className="w-full flex flex-row flex-1 min-h-0 pb-4 h-full">
 					<HomeSidebar

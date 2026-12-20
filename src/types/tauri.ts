@@ -10,7 +10,7 @@ export const commands = {
 	getFileIconUrl: (path: string, iconCacheKey: string, isDir: boolean, useFileAttrs: boolean, options?: InvokeOptions) => typedError<string | null, string>(__TAURI_INVOKE("get_file_icon_url", { path, iconCacheKey, isDir, useFileAttrs }, options)),
 	executeWithShell: (path: string, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("execute_with_shell", { path }, options)),
 	getUserInfo: (options?: InvokeOptions) => __TAURI_INVOKE<[string, string]>("get_user_info", undefined, options),
-	searchCommand: (query: string, requestId: string, options?: InvokeOptions) => typedError<SearchResponse, ExplorerError>(__TAURI_INVOKE("search_command", { query, requestId }, options)),
+	searchCommand: (query: string, path: string | null, requestId: string, options?: InvokeOptions) => typedError<SearchResponse, ExplorerError>(__TAURI_INVOKE("search_command", { query, path, requestId }, options)),
 };
 
 /* Types */
@@ -77,6 +77,7 @@ export type IconDescriptor_Serialize = {
 export type SearchResponse = {
 	request_id: string,
 	results: string[],
+	skipped: number,
 };
 
 export type SidebarFolder = {

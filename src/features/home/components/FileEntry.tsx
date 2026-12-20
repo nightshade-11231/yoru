@@ -73,7 +73,7 @@ export const FileEntry = ({ entry, onDoubleClick }: Props) => {
 			className={cn(
 				"py-1.5 px-4 flex flex-row items-center gap-2 select-none w-full rounded-md transition-colors duration-100",
 				isHidden && "text-neutral-400",
-				hovered && "file-entry bg-neutral-50/10",
+				hovered && "file-entry bg-ice/10",
 			)}
 		>
 			{fileIcon ? (

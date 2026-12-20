@@ -28,13 +28,15 @@ This document outlines the design conventions used in Yoru's React components. I
 ## Visual Style
 
 - **Backgrounds**:
-  - Use translucent backgrounds: `bg-neutral-50/5` for most containers, `bg-neutral-950/50` for overlays (ErrorModal).
+  - Use the palette defined in `src/App.css`: `obsidian` (`#090d16`) for the app background, `slate-dark` (`#121826`) for surfaces, `ice` (`#f1f5f9`) for text, and `cobalt` (`#3b6bff`) / `cyan-glow` (`#22d3ee`) for accents.
+  - Use `bg-ice/5` for frosted surfaces.
+  - Keep full-screen modal overlays distinct with a dark scrim (`bg-neutral-950/50`).
 - **Borders**:
-  - Use subtle borders: `border-neutral-50/5 border`.
+  - Use subtle palette-tinted borders: `border-ice/5 border`.
 - **Shadows**:
   - Use `shadow-2xl` for elevated elements (buttons, central labels in HomeHeader).
 - **Blur**:
-  - Apply `backdrop-blur-lg` for frosted glass effect on all major containers and overlays.
+  - Apply `backdrop-blur-lg` to frosted surfaces and dropdowns; the modal scrim also uses blur.
 - **Border Radius**:
   - Use `rounded-md` for buttons and central containers.
 
@@ -46,9 +48,9 @@ This document outlines the design conventions used in Yoru's React components. I
   - Use `font-mono` for technical strings (e.g., user/host in HomeHeader).
   - Use `font-bold` for headings and important labels.
 - **Text Color**:
-  - Use `text-neutral-400` for secondary text.
-  - Use `text-purple-400` for primary or highlighted text and icons (such as in HomeSidebar).
+  - Use ice tones for primary text and `text-ice/70` for secondary/error details.
+  - Use cobalt and cyan-glow for primary and highlighted accents.
 
 ---
 
-Last updated: 2026-12-18
+Last updated: 2026-12-20

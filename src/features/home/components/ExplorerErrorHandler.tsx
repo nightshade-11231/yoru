@@ -15,9 +15,7 @@ export const ExplorerErrorHandler = ({
 						<h1 className="text-2xl font-bold">
 							Yoru couldn't find your special directory.
 						</h1>
-						<p className="text-base font-neutral-200">
-							{explorerError.payload}
-						</p>
+						<p className="text-base text-ice/70">{explorerError.payload}</p>
 					</div>
 				</div>
 			);
@@ -29,9 +27,7 @@ export const ExplorerErrorHandler = ({
 						<h1 className="text-2xl font-bold">
 							Yoru couldn't find your directory.
 						</h1>
-						<p className="text-base font-neutral-200">
-							{explorerError.payload}
-						</p>
+						<p className="text-base text-ice/70">{explorerError.payload}</p>
 					</div>
 				</div>
 			);
@@ -43,9 +39,7 @@ export const ExplorerErrorHandler = ({
 						<h1 className="text-2xl font-bold">
 							Yoru can't list the contents because this isn't a folder!
 						</h1>
-						<p className="text-base font-neutral-200">
-							{explorerError.payload}
-						</p>
+						<p className="text-base text-ice/70">{explorerError.payload}</p>
 					</div>
 				</div>
 			);
@@ -57,7 +51,7 @@ export const ExplorerErrorHandler = ({
 						<h1 className="text-2xl font-bold">
 							Permission denied trying to access this folder.
 						</h1>
-						<p className="text-base font-neutral-200">
+						<p className="text-base text-ice/70">
 							Can't list {explorerError.payload.path}:{" "}
 							{explorerError.payload.reason}
 						</p>
@@ -72,7 +66,7 @@ export const ExplorerErrorHandler = ({
 						<h1 className="text-2xl font-bold">
 							I/O (Input/Output) error occured.
 						</h1>
-						<p className="text-base font-neutral-200">
+						<p className="text-base text-ice/70">
 							Can't list {explorerError.payload.path}:{" "}
 							{explorerError.payload.reason}
 						</p>

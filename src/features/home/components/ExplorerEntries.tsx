@@ -40,7 +40,7 @@ export const ExplorerEntries = ({
 	return (
 		<div
 			className={cn(
-				"flex flex-col overflow-y-scroll scrollbar-none min-h-0 flex-1 h-full items-center bg-neutral-50/5 transition-colors duration-100 p-2 backdrop-blur-lg border-neutral-50/5 border rounded-md",
+				"flex flex-col overflow-y-scroll scrollbar-none min-h-0 flex-1 h-full items-center bg-ice/5 transition-colors duration-100 p-2 backdrop-blur-lg border-ice/5 border rounded-md",
 				error && "justify-center",
 			)}
 		>

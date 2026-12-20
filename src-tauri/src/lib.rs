@@ -14,7 +14,8 @@ use crate::utils::{
   get_sidebar_folders::{SidebarFolder, get_sidebar_folders},
   list_entries::{DirectoryListing, list_entries},
 };
-use std::path::PathBuf;
+use std::sync::Arc;
+use std::{path::PathBuf, time::Instant};
 
 mod services;
 mod store;
@@ -22,31 +23,19 @@ mod utils;
 
 #[tauri::command]
 #[specta::specta]
-async fn list_dir(
-  path: Option<String>,
-  search_state: State<'_, SearchState>,
-) -> Result<DirectoryListing, ExplorerError> {
+async fn list_dir(path: Option<String>) -> Result<DirectoryListing, ExplorerError> {
   let target: PathBuf = match path {
     Some(p) if !p.trim().is_empty() => PathBuf::from(p),
     _ => dirs::home_dir().ok_or_else(|| ExplorerError::MissingSpecialDir("Home".to_string()))?,
   };
   let target_for_err = target.clone();
 
-  let entries =
-    tauri::async_runtime::spawn_blocking(move || list_entries(&target)).await.map_err(|err| {
-      ExplorerError::Io {
-        path: target_for_err.to_string_lossy().into_owned(),
-        reason: format!("Async blocking task failed: {err}"),
-      }
-    })?;
-
-  let listing = entries?;
-
-  let extracted_entries: Vec<String> = listing.entries.iter().map(|ety| ety.path.clone()).collect();
-
-  search_state.push_items(extracted_entries)?;
-
-  Ok(listing)
+  tauri::async_runtime::spawn_blocking(move || list_entries(&target)).await.map_err(|err| {
+    ExplorerError::Io {
+      path: target_for_err.to_string_lossy().into_owned(),
+      reason: format!("Async blocking task failed: {err}"),
+    }
+  })?
 }
 
 #[tauri::command]
@@ -105,12 +94,34 @@ fn get_user_info() -> (String, String) {
 #[specta::specta]
 async fn search_command(
   query: String,
+  path: Option<String>,
   request_id: String,
   search_state: State<'_, SearchState>,
 ) -> Result<SearchResponse, ExplorerError> {
-  let items = search_state.get_items()?;
-  let matcher = &search_state.matcher;
-  search_file_entries(50, query, items, matcher, request_id)
+  let command_started = Instant::now();
+  let matcher = Arc::clone(&search_state.matcher);
+  let cache_paths = Arc::clone(&search_state.cache_paths);
+  let target: PathBuf = match path {
+    Some(p) if !p.trim().is_empty() => PathBuf::from(p),
+    _ => dirs::home_dir().ok_or_else(|| ExplorerError::MissingSpecialDir("Home".to_string()))?,
+  };
+  let target_for_err = target.clone();
+
+  let response = tauri::async_runtime::spawn_blocking(move || {
+    search_file_entries(20, query, &target, matcher.as_ref(), cache_paths.as_ref(), request_id)
+  })
+  .await
+  .map_err(|err| ExplorerError::Io {
+    path: target_for_err.to_string_lossy().into_owned(),
+    reason: format!("Async blocking task failed: {err}"),
+  })??;
+
+  eprintln!(
+    "[search] backend command total (including worker scheduling): {:.2} ms",
+    command_started.elapsed().as_secs_f64() * 1000.0
+  );
+
+  Ok(response)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
