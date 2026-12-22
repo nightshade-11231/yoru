@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { AnimatePresence, motion } from "motion/react";
-import { MSIcon } from "@/utils/components/Icon";
+import { MSIcon } from "@/components/Icon";
 import { useNavigationHistory } from "../hooks/useNavigationHistory";
 import { HomeSearch } from "./HomeSearch";
 import { NavigationHistoryDropdown } from "./NavigationHistoryDropdown";

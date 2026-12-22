@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { FileEntry_Serialize } from "../../../types/tauri";
-import { MSIcon } from "../../../utils/components/Icon";
+import { MSIcon } from "@/components/Icon";
 import { getFileIcon } from "../utils/fileIconCache";
 
 const fileEntryVariants = {

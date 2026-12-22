@@ -3,8 +3,8 @@ use std::{
   path::Path,
 };
 
-use crate::store::explorer_errors::ExplorerError;
-use crate::utils::get_icon_descriptor::{IconDescriptor, get_icon_descriptor};
+use crate::features::icons::{IconDescriptor, get_icon_descriptor};
+use crate::shared::errors::ExplorerError;
 use serde::Serialize;
 use serde_with::{DisplayFromStr, serde_as};
 use specta::Type;

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
-import { MSIcon } from "@/utils/components/Icon";
-import { useModal } from "@/utils/ts/useModal";
+import { MSIcon } from "@/components/Icon";
+import { useModal } from "@/hooks/useModal";
 
 type NavigationHistoryDropdownProps = {
 	navigationHistory: Array<string | null>;

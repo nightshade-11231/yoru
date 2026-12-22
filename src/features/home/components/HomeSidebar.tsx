@@ -1,6 +1,6 @@
-import { iconTable } from "@/features/stores/homeData";
+import { iconTable } from "@/features/home/data/iconTable";
 import type { SidebarFolder } from "@/types/tauri";
-import { MSIcon } from "@/utils/components/Icon";
+import { MSIcon } from "@/components/Icon";
 
 type HomeSidebarProps = {
 	sidebarFolders: SidebarFolder[] | undefined;

@@ -1,5 +1,5 @@
 import type { ExplorerError } from "@/types/tauri";
-import { MSIcon } from "@/utils/components/Icon";
+import { MSIcon } from "@/components/Icon";
 
 export const ExplorerErrorHandler = ({
 	explorerError,

@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { MSIcon } from "@/utils/components/Icon";
+import { MSIcon } from "@/components/Icon";
 
 type ModalErrorProps = {
 	error: string;

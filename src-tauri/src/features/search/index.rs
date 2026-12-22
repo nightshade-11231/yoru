@@ -8,8 +8,8 @@ use std::{
 use nucleo_matcher::{Matcher, Utf32Str, pattern::Pattern};
 
 use crate::{
-  services::search_service::{CachePaths, SearchResponse},
-  store::explorer_errors::ExplorerError,
+  features::search::state::{CachePaths, SearchResponse},
+  shared::errors::ExplorerError,
 };
 
 pub fn search_file_entries(

@@ -3,7 +3,7 @@ import { motion } from "motion/react";
 import { type ChangeEvent, useEffect, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 import type { ExplorerError } from "@/types/tauri";
-import { MSIcon } from "@/utils/components/Icon";
+import { MSIcon } from "@/components/Icon";
 import { useDebouncedQuery } from "../hooks/useDebouncedQuery";
 import { search_in_path } from "../utils/search";
 
