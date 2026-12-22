@@ -2,47 +2,72 @@ use std::{
   collections::HashMap,
   path::{Path, PathBuf},
   sync::Mutex,
-  time::Instant,
+  time::{Duration, Instant},
 };
 
 use nucleo_matcher::{Matcher, Utf32Str, pattern::Pattern};
 
-use crate::{services::search_service::SearchResponse, store::explorer_errors::ExplorerError};
+use crate::{
+  services::search_service::{CachePaths, SearchResponse},
+  store::explorer_errors::ExplorerError,
+};
 
 pub fn search_file_entries(
   limit: usize,
   query: String,
   path: &Path,
   mtx_matcher: &Mutex<Matcher>,
-  cache_paths: &Mutex<HashMap<PathBuf, Vec<String>>>,
+  cache_paths: &Mutex<HashMap<PathBuf, CachePaths>>,
   request_id: String,
 ) -> Result<SearchResponse, ExplorerError> {
   let total_started = Instant::now();
   let walk_started = Instant::now();
+
   let mut skipped = 0;
-  let items: Vec<String> = walkdir::WalkDir::new(path)
-    .max_depth(10)
-    .follow_links(false)
-    .into_iter()
-    .filter_entry(|entry| {
-      let name = entry.file_name().to_string_lossy();
-      !matches!(
-        name.as_ref(),
-        ".git" | "node_modules" | "target" | ".next" | "__pycache__" | ".venv"
-      )
-    })
-    .filter_map(Result::ok)
-    .filter_map(|entry| {
-      let entry_path = entry.into_path();
-      match entry_path.to_str() {
-        Some(path) => Some(path.to_owned()),
-        None => {
-          skipped += 1;
-          None
+
+  let mut lock = cache_paths.lock().map_err(|_| ExplorerError::LockPoisoned)?;
+
+  let cache_stale: Option<bool> = match lock.get(path) {
+    Some(hit) => Some(hit.time.elapsed() > Duration::from_secs(30)),
+    None => None,
+  };
+  let items: Vec<String> = if let (Some(hit), Some(_boolean)) = (lock.get(path), cache_stale) {
+    let clone_started = Instant::now();
+    let items_clone = hit.clone();
+    eprintln!(
+      "[search] cloned cached paths in {:.2}ms",
+      clone_started.elapsed().as_secs_f64() * 1000.0
+    );
+    items_clone.paths
+  } else {
+    let walked_items: Vec<String> = walkdir::WalkDir::new(path)
+      .max_depth(6)
+      .follow_links(false)
+      .into_iter()
+      .filter_entry(|entry| {
+        let name = entry.file_name().to_string_lossy();
+        !matches!(
+          name.as_ref(),
+          ".git" | "node_modules" | "target" | ".next" | "__pycache__" | ".venv"
+        )
+      })
+      .filter_map(Result::ok)
+      .filter_map(|entry| {
+        let entry_path = entry.into_path();
+        match entry_path.to_str() {
+          Some(path) => Some(path.to_owned()),
+          None => {
+            skipped += 1;
+            None
+          }
         }
-      }
-    })
-    .collect();
+      })
+      .collect();
+
+    lock
+      .insert(path.to_path_buf(), CachePaths { paths: walked_items.clone(), time: Instant::now() });
+    walked_items
+  };
 
   eprintln!(
     "[search] walk/collect: {} paths, {} skipped in {:.2} ms",
@@ -88,7 +113,8 @@ pub fn search_file_entries(
   let mut matches: Vec<(&String, u32)> = items
     .iter()
     .filter_map(|item| {
-      let haystack = Utf32Str::new(item, &mut char_buf);
+      let filename = Path::new(item).file_name()?.to_str()?;
+      let haystack = Utf32Str::new(filename, &mut char_buf);
       pattern.score(haystack, &mut matcher).map(|score| (item, score))
     })
     .collect();

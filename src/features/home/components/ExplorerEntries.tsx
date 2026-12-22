@@ -1,6 +1,5 @@
 import { cn } from "cn";
-import { AnimatePresence, motion, stagger } from "motion/react";
-import type { Settings } from "@/context/types/SettingTypes";
+import { motion, stagger } from "motion/react";
 import type { DirectoryListing_Serialize, ExplorerError } from "@/types/tauri";
 import { ExplorerErrorHandler } from "./ExplorerErrorHandler";
 import { FileEntry } from "./FileEntry";
@@ -21,19 +20,13 @@ type ExplorerEntriesProps = {
 	error: ExplorerError | undefined;
 	entries: DirectoryListing_Serialize | undefined;
 	handleDoubleClick: (path: string, isDir: boolean) => void;
-	settings: Settings;
 };
 
 export const ExplorerEntries = ({
 	entries,
 	error,
 	handleDoubleClick,
-	settings,
 }: ExplorerEntriesProps) => {
-	const { showHiddenFiles } = settings;
-
-	const hiddenEntries =
-		entries?.entries.filter((ent) => ent.is_hidden && ent.is_system) ?? [];
 	const normalEntries =
 		entries?.entries.filter((ent) => !ent.is_hidden && !ent.is_system) ?? [];
 
@@ -62,29 +55,6 @@ export const ExplorerEntries = ({
 			) : (
 				<ExplorerErrorHandler explorerError={error}></ExplorerErrorHandler>
 			)}
-			<AnimatePresence>
-				{showHiddenFiles ? (
-					!error ? (
-						<motion.div
-							variants={entryListVariants}
-							initial="hidden"
-							animate="visible"
-							exit="hidden"
-							className="flex flex-col relative z-40 w-full"
-						>
-							{hiddenEntries.map((entry) => (
-								<FileEntry
-									key={entry.path}
-									entry={entry}
-									onDoubleClick={handleDoubleClick}
-								/>
-							))}
-						</motion.div>
-					) : (
-						<ExplorerErrorHandler explorerError={error}></ExplorerErrorHandler>
-					)
-				) : null}
-			</AnimatePresence>
 		</div>
 	);
 };

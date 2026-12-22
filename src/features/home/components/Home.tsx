@@ -1,7 +1,6 @@
 import "material-symbols/outlined.css";
 import { AnimatePresence } from "motion/react";
 import { lazy, Suspense, useEffect, useState } from "react";
-import { useSettings } from "../../../context/Settings";
 import {
 	commands,
 	type DirectoryListing_Serialize,
@@ -24,16 +23,7 @@ export const Home = () => {
 	const [userHostString, setUserHostString] = useState<string>();
 	const [showBackground, setShowBackground] = useState<boolean>(false);
 
-	const { settings } = useSettings();
-
-	const {
-		forwardNavigationDisabled,
-		backwardNavigationDisabled,
-		currentDirectory,
-		navigationHistory,
-		moveInHistory,
-		moveInHistoryWithoutPush,
-	} = useNavigationHistory();
+	const { currentDirectory, moveInHistory } = useNavigationHistory();
 
 	const getUserHostString = async () => {
 		const userHostArray = await commands.getUserInfo();
@@ -164,14 +154,8 @@ export const Home = () => {
 			)}
 			<div className="absolute top-0 left-0 w-full max-h-screen h-full flex flex-col px-6">
 				<HomeHeader
-					backwardNavigationDisabled={backwardNavigationDisabled}
-					forwardNavigationDisabled={forwardNavigationDisabled}
-					navigationHistory={navigationHistory}
 					userHostString={userHostString}
-					moveInHistory={moveInHistory}
-					moveInHistoryWithoutPush={moveInHistoryWithoutPush}
 					displayedDirectory={displayedDirectory}
-					currentDirectory={currentDirectory}
 				></HomeHeader>
 				<div className="w-full flex flex-row flex-1 min-h-0 pb-4 h-full">
 					<HomeSidebar
@@ -182,7 +166,6 @@ export const Home = () => {
 						error={error}
 						entries={entries}
 						handleDoubleClick={handleDoubleClick}
-						settings={settings}
 					></ExplorerEntries>
 				</div>
 				<AnimatePresence>

@@ -1,13 +1,3 @@
-import type { Precision } from "../../context/types/SettingTypes";
-
-export const sizeTable: Record<Precision, number> = {
-	B: 0,
-	KB: 1,
-	MB: 2,
-	GB: 3,
-	TB: 4,
-};
-
 export const iconTable: Record<string, string> = {
 	home: "moon_stars",
 	desktop: "desktop_windows",

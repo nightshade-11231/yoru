@@ -1,4 +1,4 @@
-// biome-ignore-all lint: asdada
+// biome-ignore-all lint: it definitely works!
 "use client";
 
 import { type HTMLAttributes, useEffect, useRef } from "react";

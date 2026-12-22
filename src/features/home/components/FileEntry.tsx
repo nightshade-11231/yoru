@@ -1,11 +1,9 @@
 import { cn } from "cn";
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { useSettings } from "../../../context/Settings";
 import type { FileEntry_Serialize } from "../../../types/tauri";
 import { MSIcon } from "../../../utils/components/Icon";
 import { getFileIcon } from "../utils/fileIconCache";
-import { convertFileSize } from "../utils/homeUtils";
 
 const fileEntryVariants = {
 	hidden: {
@@ -27,11 +25,7 @@ export const FileEntry = ({ entry, onDoubleClick }: Props) => {
 	const [hovered, setHovered] = useState(false);
 	const [fileIcon, setFileIcon] = useState<string | null>(null);
 
-	const { settings } = useSettings();
-	const { bytePrecision } = settings;
-
 	const isHidden = entry.is_hidden && entry.is_system;
-	const fileSize = convertFileSize(BigInt(entry.size_bytes), bytePrecision);
 	const iconDescriptor = entry.icon_descriptor;
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: all of the deps can change the file icon
@@ -91,7 +85,7 @@ export const FileEntry = ({ entry, onDoubleClick }: Props) => {
 			)}
 			<p>{`${entry.name.slice(0, 80)}${entry.name.length >= 80 ? "..." : ""}`}</p>
 			<p className="font-mono ml-auto flex flex-row items-center gap-2 text-sm">
-				{entry.is_dir ? "Directory" : `${fileSize} ${bytePrecision}`}
+				{entry.is_dir ? "Directory" : entry.size_bytes}
 			</p>
 		</motion.button>
 	);

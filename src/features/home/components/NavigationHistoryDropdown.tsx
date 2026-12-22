@@ -32,7 +32,7 @@ export const NavigationHistoryDropdown = ({
 						animate={{ opacity: 1, scale: 1 }}
 						exit={{ opacity: 0, scale: 0.96 }}
 						id="navigation-history-list"
-						className="absolute top-0 left-0 z-50 w-fit max-w-120 bg-ice/5 backdrop-blur-lg rounded-md shadow-ice/10 shadow-2xl border-ice/5 border origin-top-left overflow-hidden py-1.5"
+						className="absolute top-9 left-0 z-50 w-fit max-w-120 bg-ice/5 backdrop-blur-lg rounded-md shadow-ice/10 shadow-2xl border-ice/5 border origin-top-left overflow-hidden py-1.5"
 					>
 						{navigationHistory.map((path, index) => (
 							<button

@@ -18,9 +18,19 @@ export const useModal = () => {
 			}
 		};
 
-		document.addEventListener("mousedown", handleClick);
+		const handleKey = (event: KeyboardEvent) => {
+			if (ref.current && event.key === "Escape") {
+				close();
+			}
+		};
 
-		return () => document.removeEventListener("mousedown", handleClick);
+		document.addEventListener("mousedown", handleClick);
+		document.addEventListener("keydown", handleKey);
+
+		return () => {
+			document.removeEventListener("mousedown", handleClick);
+			document.removeEventListener("keydown", handleKey);
+		};
 	}, [isOpen]);
 
 	return { isOpen, open, close, ref };

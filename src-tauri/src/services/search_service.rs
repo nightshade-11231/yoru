@@ -2,14 +2,22 @@ use std::{
   collections::HashMap,
   path::PathBuf,
   sync::{Arc, Mutex},
+  time::Instant,
 };
 
 use nucleo_matcher::{Config, Matcher};
 use serde::Serialize;
 use specta::Type;
+
 pub struct SearchState {
   pub matcher: Arc<Mutex<Matcher>>,
-  pub cache_paths: Arc<Mutex<HashMap<PathBuf, Vec<String>>>>,
+  pub cache_paths: Arc<Mutex<HashMap<PathBuf, CachePaths>>>,
+}
+
+#[derive(Clone)]
+pub struct CachePaths {
+  pub paths: Vec<String>,
+  pub time: Instant,
 }
 
 #[derive(Type, Serialize)]
