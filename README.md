@@ -1,5 +1,5 @@
-<h1 align="center">Yoru</h1>
+# About Yoru
 
-<p>**Yoru** (Japanese for "night") is a file explorer in Tauri, target for Windows.</p>
+**Yoru** (Japanese for "night") is a file explorer in Tauri, target for Windows
 
 Note that this project is not finished, so don't use it. Please.
