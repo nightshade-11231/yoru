@@ -10,10 +10,15 @@ export const commands = {
 	getFileIconUrl: (path: string, iconCacheKey: string, isDir: boolean, useFileAttrs: boolean, options?: InvokeOptions) => typedError<string | null, string>(__TAURI_INVOKE("get_file_icon_url", { path, iconCacheKey, isDir, useFileAttrs }, options)),
 	executeWithShell: (path: string, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("execute_with_shell", { path }, options)),
 	getUserInfo: (options?: InvokeOptions) => __TAURI_INVOKE<[string, string]>("get_user_info", undefined, options),
+	boot: (options?: InvokeOptions) => typedError<BootConfig, ExplorerError>(__TAURI_INVOKE("boot", undefined, options)),
 	searchCommand: (query: string, path: string | null, requestId: string, options?: InvokeOptions) => typedError<SearchResponse, ExplorerError>(__TAURI_INVOKE("search_command", { query, path, requestId }, options)),
 };
 
 /* Types */
+export type BootConfig = {
+	init_path: string,
+};
+
 export type DirectoryListing = DirectoryListing_Serialize | DirectoryListing_Deserialize;
 
 export type DirectoryListing_Deserialize = {

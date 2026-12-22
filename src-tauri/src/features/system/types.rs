@@ -3,5 +3,5 @@ use specta::Type;
 
 #[derive(Type, Serialize)]
 pub struct BootConfig {
-  pub home_path: String,
+  pub init_path: Option<String>,
 }

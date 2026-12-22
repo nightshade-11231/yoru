@@ -10,7 +10,7 @@ use crate::features::{
   },
   icons::{IconCacheEntries, commands::get_file_icon_url},
   search::{SearchState, commands::search_command},
-  system::commands::get_user_info,
+  system::commands::{boot, get_user_info},
 };
 
 mod features;
@@ -25,6 +25,7 @@ pub fn run() {
       get_file_icon_url,
       execute_with_shell,
       get_user_info,
+      boot,
       search_command
     ])
     .error_handling(tauri_specta::ErrorHandlingMode::Result);
