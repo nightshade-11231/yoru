@@ -1,4 +1,4 @@
-# About Yoru
+# Yoru
 
 **Yoru** (Japanese for "night") is a file explorer in Tauri, target for Windows.
 
