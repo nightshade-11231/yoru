@@ -1,5 +1,7 @@
+import { Search, X } from "@icons-d2/react/vadivam";
 import { cn } from "cn";
 import { motion, stagger } from "motion/react";
+import { useMemo, useState } from "react";
 import type { DirectoryListing_Serialize, ExplorerError } from "@/types/tauri";
 import { ExplorerErrorHandler } from "./ExplorerErrorHandler";
 import { ErrorFileEntry, FileEntry } from "./FileEntry";
@@ -44,8 +46,20 @@ export const ExplorerEntries = ({
 	error,
 	handleDoubleClick,
 }: ExplorerEntriesProps) => {
-	const normalEntries =
-		entries?.entries.filter((ent) => !ent.is_hidden && !ent.is_system) ?? [];
+	const [searchQuery, setSearchQuery] = useState("");
+	const normalEntries = useMemo(
+		() =>
+			entries?.entries.filter((ent) => !ent.is_hidden && !ent.is_system) ?? [],
+		[entries],
+	);
+	const filteredEntries = useMemo(() => {
+		const query = searchQuery.trim().toLowerCase();
+		if (!query) return normalEntries;
+
+		return normalEntries.filter((entry) =>
+			entry.name.toLowerCase().includes(query),
+		);
+	}, [normalEntries, searchQuery]);
 
 	return (
 		<div
@@ -61,7 +75,31 @@ export const ExplorerEntries = ({
 					animate="visible"
 					className="flex flex-col relative z-40 w-full"
 				>
-					{normalEntries.map((entry) => (
+					<div className="flex items-center py-1.5 px-4 gap-1.5">
+						<Search
+							size={16}
+							strokeWidth={3}
+							className="shrink-0 text-neutral-400"
+						/>
+						<input
+							value={searchQuery}
+							onChange={(event) => setSearchQuery(event.target.value)}
+							placeholder="Search this folder..."
+							aria-label="Search this folder"
+							className="min-w-0 flex-1 bg-transparent text-sm focus:outline-none"
+						/>
+						{searchQuery && (
+							<button
+								type="button"
+								onClick={() => setSearchQuery("")}
+								aria-label="Clear search"
+								className="grid size-6 place-items-center rounded-sm text-neutral-400 hover:bg-ice/10 hover:text-ice"
+							>
+								<X size={14} strokeWidth={3} />
+							</button>
+						)}
+					</div>
+					{filteredEntries.map((entry) => (
 						<FileEntry
 							key={entry.path}
 							entry={entry}

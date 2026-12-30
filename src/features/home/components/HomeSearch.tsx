@@ -26,7 +26,7 @@ export const HomeSearch = ({
 	const [searchResults, setSearchResults] = useState<SearchResult[]>();
 	const [_explorerError, setExplorerError] = useState<ExplorerError | null>();
 
-	useHotkeys("mod+f", () => setSearchOpen(true), {
+	useHotkeys("mod+shift+f", () => setSearchOpen(true), {
 		preventDefault: true,
 		enableOnFormTags: true,
 	});
@@ -79,22 +79,10 @@ export const HomeSearch = ({
 			<button
 				type="button"
 				onClick={() => setSearchOpen(true)}
-				className="p-1.5 bg-ice/5 backdrop-blur-lg shadow-ice/5 shadow-2xl border-ice/5 border rounded-md hover:bg-ice/15 transition-colors duration-100 flex justify-start"
+				className="p-1.5 flex items-center gap-1.5 bg-ice/5 backdrop-blur-lg shadow-ice/5 shadow-2xl border-ice/5 border rounded-md hover:bg-ice/15 transition-colors duration-100 flex justify-start"
 			>
-				<span className="flex justify-center items-center">
-					<FileSearchCorner size={16} strokeWidth={3}></FileSearchCorner>
-					<span className="px-1.5 flex flex-row items-center gap-1.5">
-						Search{" "}
-						<span className="text-xs font-bold text-neutral-400 flex flex-row items-center gap-1">
-							<span className="bg-ice/5 rounded-sm backdrop-blur-lg size-5 grid place-items-center aspect-square">
-								⌘
-							</span>
-							<span className="bg-ice/5 rounded-sm backdrop-blur-lg size-5 grid place-items-center aspect-square">
-								F
-							</span>
-						</span>
-					</span>
-				</span>
+				<FileSearchCorner size={16} strokeWidth={3}></FileSearchCorner>
+				Recursive Search
 			</button>
 			<AnimatePresence>
 				{isSearchOpen && (

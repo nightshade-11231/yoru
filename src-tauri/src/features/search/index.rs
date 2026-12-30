@@ -19,6 +19,7 @@ pub fn search_file_entries(
   mtx_matcher: &Mutex<Matcher>,
   cache_paths: &Mutex<HashMap<PathBuf, CachePaths>>,
   request_id: String,
+  max_depth: Option<i32>,
 ) -> Result<SearchResponse, ExplorerError> {
   let total_started = Instant::now();
   let walk_started = Instant::now();
@@ -42,7 +43,7 @@ pub fn search_file_entries(
     items_clone.paths
   } else {
     let walked_items: Vec<SearchResult> = walkdir::WalkDir::new(root)
-      .max_depth(6)
+      .max_depth(max_depth.unwrap_or(6).try_into().unwrap_or(6))
       .follow_links(false)
       .into_iter()
       .filter_entry(|entry| {

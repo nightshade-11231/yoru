@@ -17,6 +17,7 @@ pub async fn search_command(
   path: Option<String>,
   request_id: String,
   search_state: State<'_, SearchState>,
+  max_depth: Option<i32>,
 ) -> Result<SearchResponse, ExplorerError> {
   let command_started = Instant::now();
   let matcher = Arc::clone(&search_state.matcher);
@@ -36,6 +37,7 @@ pub async fn search_command(
       matcher.as_ref(),
       cache_paths.as_ref(),
       request_id,
+      max_depth,
     )
   })
   .await
