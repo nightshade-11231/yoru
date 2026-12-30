@@ -44,22 +44,26 @@ pub fn list_entries(path: &Path) -> Result<DirectoryListing, ExplorerError> {
   let read_path = fs::read_dir(path).map_err(|err| ExplorerError::from_io(path, err))?;
 
   for item in read_path {
-    let entry = item.map_err(|err| ExplorerError::from_io(path, err))?;
+    let entry = match item {
+      Ok(entry) => entry,
+      Err(err) => {
+        dir_err_entries.push(ExplorerError::from_io(path, err));
+        continue;
+      }
+    };
 
     let entry_path = entry.path();
 
     let name = entry.file_name().to_string_lossy().to_string();
     let path = entry.path().to_string_lossy().to_string();
 
-    let link_metadata = fs::symlink_metadata(&entry_path);
-
-    if let Err(link_err) = &link_metadata {
-      let err_to_report = std::io::Error::new(link_err.kind(), link_err.to_string());
-
-      dir_err_entries.push(ExplorerError::from_io(&entry_path, err_to_report));
-    }
-
-    let link_metadata_opt = fs::symlink_metadata(&entry_path).ok();
+    let link_metadata_opt = match fs::symlink_metadata(&entry_path) {
+      Ok(meta) => Some(meta),
+      Err(link_err) => {
+        dir_err_entries.push(ExplorerError::from_io(&entry_path, link_err));
+        None
+      }
+    };
 
     let is_symlink = match &link_metadata_opt {
       Some(meta) => meta.is_symlink(),
@@ -67,12 +71,13 @@ pub fn list_entries(path: &Path) -> Result<DirectoryListing, ExplorerError> {
     };
 
     let final_symlink_path: Option<String> = if is_symlink {
-      Some(
-        fs::canonicalize(&entry_path)
-          .map_err(|err| ExplorerError::from_io(&entry.path(), err))?
-          .to_string_lossy()
-          .to_string(),
-      )
+      match fs::canonicalize(&entry_path) {
+        Ok(resolved_path) => Some(resolved_path.to_string_lossy().to_string()),
+        Err(err) => {
+          dir_err_entries.push(ExplorerError::from_io(&entry_path, err));
+          None
+        }
+      }
     } else {
       None
     };

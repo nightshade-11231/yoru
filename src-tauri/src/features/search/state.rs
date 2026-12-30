@@ -16,14 +16,21 @@ pub struct SearchState {
 
 #[derive(Clone)]
 pub struct CachePaths {
-  pub paths: Vec<String>,
+  pub paths: Vec<SearchResult>,
   pub time: Instant,
+}
+
+#[derive(Clone, Type, Serialize)]
+pub struct SearchResult {
+  pub path: String,
+  pub relative_path: String,
+  pub is_dir: bool,
 }
 
 #[derive(Type, Serialize)]
 pub struct SearchResponse {
   pub request_id: String,
-  pub results: Vec<String>,
+  pub results: Vec<SearchResult>,
   pub skipped: u32,
 }
 

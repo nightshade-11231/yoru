@@ -1,10 +1,9 @@
-import { iconTable } from "@/features/home/data/iconTable";
 import type { SidebarFolder } from "@/types/tauri";
-import { MSIcon } from "@/components/Icon";
+import { defaultSidebarIcon, sidebarIcons } from "../data/sidebarIcons";
 
 type HomeSidebarProps = {
 	sidebarFolders: SidebarFolder[] | undefined;
-	moveInHistory: (path: string | null, forward: boolean) => void;
+	moveInHistory: (path: string, forward: boolean) => void;
 };
 
 export const HomeSidebar = ({
@@ -13,30 +12,22 @@ export const HomeSidebar = ({
 }: HomeSidebarProps) => {
 	return (
 		<aside className="flex flex-col max-w-60 w-full py-2 bg-ice/5 backdrop-blur-lg border-ice/5 border rounded-md">
-			{sidebarFolders?.map((folder) => (
-				<button
-					onClick={() => {
-						if (
-							folder.path ===
-							sidebarFolders.find((folder) => folder.id === "home")?.path
-						) {
-							moveInHistory(null, true);
-						} else {
+			{sidebarFolders?.map((folder) => {
+				const Icon = sidebarIcons[folder.id] ?? defaultSidebarIcon;
+				return (
+					<button
+						onClick={() => {
 							moveInHistory(folder.path, true);
-						}
-					}}
-					key={folder.id}
-					type="button"
-					className="py-1.5 flex flex-row items-center gap-2 select-none w-full rounded-md transition-colors duration-100 hover:bg-ice/10 px-3 hover:text-cyan-glow"
-				>
-					<p>{folder.label}</p>
-					<MSIcon
-						size={18}
-						name={iconTable[folder.id as string]}
-						className="ml-auto"
-					></MSIcon>
-				</button>
-			))}
+						}}
+						key={folder.id}
+						type="button"
+						className="py-1.5 flex flex-row items-center gap-2 select-none w-full rounded-md transition-colors duration-100 hover:bg-ice/10 px-3 hover:text-cyan-glow"
+					>
+						<p>{folder.label}</p>
+						<Icon size={16} strokeWidth={3} className="shrink-0 ml-auto" />
+					</button>
+				);
+			})}
 		</aside>
 	);
 };

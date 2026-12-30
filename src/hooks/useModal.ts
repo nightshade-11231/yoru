@@ -5,21 +5,28 @@ export const useModal = () => {
 
 	const close = () => setOpen(false);
 	const open = () => setOpen(true);
+	const toggle = () => setOpen((prev) => !prev);
 
-	const ref = useRef<HTMLDivElement>(null);
+	const modalRef = useRef<HTMLDivElement>(null);
+	const buttonRef = useRef<HTMLButtonElement>(null);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: only isOpen is needed
 	useEffect(() => {
 		if (!isOpen) return;
 
 		const handleClick = (event: MouseEvent) => {
-			if (ref.current && !ref.current.contains(event.target as Node)) {
+			if (
+				modalRef.current &&
+				!modalRef.current.contains(event.target as Node) &&
+				buttonRef.current &&
+				!buttonRef.current.contains(event.target as Node)
+			) {
 				close();
 			}
 		};
 
 		const handleKey = (event: KeyboardEvent) => {
-			if (ref.current && event.key === "Escape") {
+			if (modalRef.current && event.key === "Escape") {
 				close();
 			}
 		};
@@ -33,5 +40,5 @@ export const useModal = () => {
 		};
 	}, [isOpen]);
 
-	return { isOpen, open, close, ref };
+	return { isOpen, open, close, modalRef, toggle, buttonRef };
 };

@@ -1,38 +1,39 @@
+import { ClockFading } from "@icons-d2/react/vadivam";
 import { AnimatePresence, motion } from "motion/react";
-import { MSIcon } from "@/components/Icon";
 import { useModal } from "@/hooks/useModal";
 
 type NavigationHistoryDropdownProps = {
-	navigationHistory: Array<string | null>;
-	onSelectPath: (path: string | null) => void;
+	navigationHistory: Array<string>;
+	onSelectPath: (path: string) => void;
 };
 
 export const NavigationHistoryDropdown = ({
 	navigationHistory,
 	onSelectPath,
 }: NavigationHistoryDropdownProps) => {
-	const { isOpen, open, ref, close } = useModal();
+	const { isOpen, toggle, modalRef, close, buttonRef } = useModal();
 
 	return (
 		<>
 			<button
 				type="button"
 				aria-expanded={isOpen}
+				ref={buttonRef}
 				aria-controls="navigation-history-list"
-				onClick={open}
+				onClick={toggle}
 				className="p-1.5 grid place-items-center bg-ice/5 backdrop-blur-lg rounded-md shadow-ice/10 w-fit shadow-2xl border-ice/5 border hover:bg-ice/15 transition-colors duration-100"
 			>
-				<MSIcon name="keyboard_arrow_down" size={18}></MSIcon>
+				<ClockFading size={16} strokeWidth={3}></ClockFading>
 			</button>
 			<AnimatePresence>
 				{isOpen && (
 					<motion.div
-						ref={ref}
+						ref={modalRef}
 						initial={{ opacity: 0, scale: 0.96 }}
 						animate={{ opacity: 1, scale: 1 }}
 						exit={{ opacity: 0, scale: 0.96 }}
 						id="navigation-history-list"
-						className="absolute top-9 left-0 z-50 w-fit max-w-120 bg-ice/5 backdrop-blur-lg rounded-md shadow-ice/10 shadow-2xl border-ice/5 border origin-top-left overflow-hidden py-1.5"
+						className="absolute top-9 left-0 z-50 w-fit max-w-120 glass-modal origin-top-left overflow-hidden"
 					>
 						{navigationHistory.map((path, index) => (
 							<button

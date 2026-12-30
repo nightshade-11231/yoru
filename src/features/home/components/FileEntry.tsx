@@ -1,8 +1,9 @@
+import { FileQuestionMark } from "@icons-d2/react/vadivam";
 import { cn } from "cn";
+import { CircleAlert } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { FileEntry_Serialize } from "../../../types/tauri";
-import { MSIcon } from "@/components/Icon";
 import { getFileIcon } from "../utils/fileIconCache";
 
 const fileEntryVariants = {
@@ -62,7 +63,6 @@ export const FileEntry = ({ entry, onDoubleClick }: Props) => {
 			onMouseEnter={() => setHovered(true)}
 			onMouseLeave={() => setHovered(false)}
 			onDoubleClick={() => onDoubleClick(entry.path, entry.is_dir)}
-			layout="preserve-aspect"
 			variants={fileEntryVariants}
 			className={cn(
 				"py-1.5 px-4 flex flex-row items-center gap-2 select-none w-full rounded-md transition-colors duration-100",
@@ -77,11 +77,7 @@ export const FileEntry = ({ entry, onDoubleClick }: Props) => {
 					className="h-4 w-4 shrink-0 object-contain"
 				/>
 			) : (
-				<MSIcon
-					name={entry.is_dir ? "folder" : "article"}
-					size={18}
-					className="shrink-0"
-				/>
+				<FileQuestionMark size={16} strokeWidth={3}></FileQuestionMark>
 			)}
 			<p>{`${entry.name.slice(0, 80)}${entry.name.length >= 80 ? "..." : ""}`}</p>
 			<p className="font-mono ml-auto flex flex-row items-center gap-2 text-sm">
@@ -90,3 +86,16 @@ export const FileEntry = ({ entry, onDoubleClick }: Props) => {
 		</motion.button>
 	);
 };
+
+export const ErrorFileEntry = ({ message }: { message: string }) => (
+	<motion.div
+		variants={fileEntryVariants}
+		className="py-1.5 px-4 flex flex-row items-center gap-2 select-none w-full rounded-md text-red-200"
+	>
+		<CircleAlert size={16} strokeWidth={3} className="text-red-400" />
+		<p>{`${message.slice(0, 80)}${message.length >= 80 ? "..." : ""}`}</p>
+		<p className="font-mono ml-auto flex flex-row items-center gap-2 text-sm text-red-300">
+			Error
+		</p>
+	</motion.div>
+);

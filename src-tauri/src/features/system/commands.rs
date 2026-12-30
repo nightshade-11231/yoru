@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use crate::{features::system::types::BootConfig, shared::errors::ExplorerError};
+use crate::features::system::types::BootConfig;
 
 #[tauri::command]
 #[specta::specta]
@@ -13,7 +13,7 @@ pub fn get_user_info() -> (String, String) {
 
 #[tauri::command]
 #[specta::specta]
-pub fn boot() -> Result<BootConfig, ExplorerError> {
+pub fn boot() -> BootConfig {
   let drive_root =
     std::env::current_dir().ok().and_then(|path| path.ancestors().last().map(Path::to_path_buf));
 
@@ -23,5 +23,5 @@ pub fn boot() -> Result<BootConfig, ExplorerError> {
     .find(|path: &PathBuf| path.is_dir())
     .map(|path| path.to_string_lossy().into_owned());
 
-  Ok(BootConfig { init_path })
+  BootConfig { init_path }
 }

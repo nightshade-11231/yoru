@@ -25,10 +25,18 @@ pub async fn search_command(
     Some(p) if !p.trim().is_empty() => PathBuf::from(p),
     _ => dirs::home_dir().ok_or_else(|| ExplorerError::MissingSpecialDir("Home".to_string()))?,
   };
-  let target_for_err = target.clone();
+  let canonicalized = dunce::canonicalize(&target).unwrap_or(target);
+  let target_for_err = canonicalized.clone();
 
   let response = tauri::async_runtime::spawn_blocking(move || {
-    search_file_entries(20, query, &target, matcher.as_ref(), cache_paths.as_ref(), request_id)
+    search_file_entries(
+      20,
+      query,
+      &canonicalized,
+      matcher.as_ref(),
+      cache_paths.as_ref(),
+      request_id,
+    )
   })
   .await
   .map_err(|err| ExplorerError::Io {
@@ -37,7 +45,7 @@ pub async fn search_command(
   })??;
 
   eprintln!(
-    "[search] backend command total (including worker scheduling): {:.2} ms",
+    "[search] [{:.2}ms] backend command total (including worker scheduling)",
     command_started.elapsed().as_secs_f64() * 1000.0
   );
 

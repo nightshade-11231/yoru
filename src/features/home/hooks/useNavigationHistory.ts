@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
+import { useBootConfig } from "@/context/bootconfig/providers/BootConfigProvider";
 
 export const useNavigationHistory = () => {
-	const [navigationHistory, setNavigationHistory] = useState<
-		Array<string | null>
-	>(() => {
-		const saved = sessionStorage.getItem("navHst");
-		const history = saved ? JSON.parse(saved) : [null];
+	const { initPath } = useBootConfig();
+	const [navigationHistory, setNavigationHistory] = useState<Array<string>>(
+		() => {
+			const saved = sessionStorage.getItem("navHst");
+			const history = saved ? JSON.parse(saved) : [initPath];
 
-		return history;
-	});
+			return history;
+		},
+	);
 	const [navigationIndex, setNavigationIndex] = useState<number>(() => {
 		const saved = sessionStorage.getItem("navIdx");
 		const idx = saved ? parseInt(saved, 10) || 0 : 0;
@@ -21,7 +23,7 @@ export const useNavigationHistory = () => {
 	const backwardNavigationDisabled =
 		navigationHistory.length === 0 || navigationIndex === 0;
 
-	const moveInHistory = (path: string | null, forward: boolean) => {
+	const moveInHistory = (path: string, forward: boolean) => {
 		const newIdx = forward
 			? navigationIndex + (navigationHistory[navigationIndex] !== path ? 1 : 0)
 			: Math.max(0, navigationIndex - 1);

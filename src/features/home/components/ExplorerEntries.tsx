@@ -2,7 +2,24 @@ import { cn } from "cn";
 import { motion, stagger } from "motion/react";
 import type { DirectoryListing_Serialize, ExplorerError } from "@/types/tauri";
 import { ExplorerErrorHandler } from "./ExplorerErrorHandler";
-import { FileEntry } from "./FileEntry";
+import { ErrorFileEntry, FileEntry } from "./FileEntry";
+
+const getEntryErrorMessage = (error: ExplorerError) => {
+	switch (error.kind) {
+		case "missingSpecialDir":
+			return `Could not find home or special directory: ${error.payload}`;
+		case "notFound":
+			return `Could not find folder or directory: ${error.payload}`;
+		case "notADir":
+			return `The specified path isn't a directory: ${error.payload}`;
+		case "permissionDenied":
+			return `Permission denied trying to access ${error.payload.path}, ${error.payload.reason}`;
+		case "io":
+			return `I/O error on '${error.payload.path}', ${error.payload.reason}`;
+		case "lockPoisoned":
+			return "A Mutex (Mutually Exclusive) lock or RwLock (Read-Write Lock) was poisoned";
+	}
+};
 
 const entryListVariants = {
 	hidden: {
@@ -51,6 +68,16 @@ export const ExplorerEntries = ({
 							onDoubleClick={handleDoubleClick}
 						/>
 					))}
+					{entries?.entry_errors.map((entryError, index) => {
+						const message = getEntryErrorMessage(entryError);
+						return (
+							<ErrorFileEntry
+								// biome-ignore lint/suspicious/noArrayIndexKey: last resort
+								key={`${entryError.kind}-${index}`}
+								message={message}
+							/>
+						);
+					})}
 				</motion.div>
 			) : (
 				<ExplorerErrorHandler explorerError={error}></ExplorerErrorHandler>

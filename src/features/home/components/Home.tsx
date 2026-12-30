@@ -1,4 +1,3 @@
-import "material-symbols/outlined.css";
 import { AnimatePresence } from "motion/react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
@@ -8,7 +7,7 @@ import {
 	type SidebarFolder,
 } from "../../../types/tauri";
 import { useNavigationHistory } from "../hooks/useNavigationHistory";
-import { ModalError } from "./ErrorModal";
+import { ErrorModal } from "./ErrorModal";
 import { ExplorerEntries } from "./ExplorerEntries";
 import { HomeHeader } from "./HomeHeader";
 import { HomeSidebar } from "./HomeSidebar";
@@ -23,7 +22,14 @@ export const Home = () => {
 	const [userHostString, setUserHostString] = useState<string>();
 	const [showBackground, setShowBackground] = useState<boolean>(false);
 
-	const { currentDirectory, moveInHistory } = useNavigationHistory();
+	const {
+		currentDirectory,
+		navigationHistory,
+		moveInHistory,
+		moveInHistoryWithoutPush,
+		forwardNavigationDisabled,
+		backwardNavigationDisabled,
+	} = useNavigationHistory();
 
 	const getUserHostString = async () => {
 		const userHostArray = await commands.getUserInfo();
@@ -104,11 +110,6 @@ export const Home = () => {
 		return () => window.clearTimeout(timeoutId);
 	}, []);
 
-	const displayedDirectory =
-		currentDirectory ??
-		sidebarFolders?.find((folder) => folder.id === "home")?.path ??
-		"";
-
 	return (
 		<div className="w-full h-screen">
 			{showBackground && (
@@ -155,7 +156,13 @@ export const Home = () => {
 			<div className="absolute top-0 left-0 w-full max-h-screen h-full flex flex-col px-6">
 				<HomeHeader
 					userHostString={userHostString}
-					displayedDirectory={displayedDirectory}
+					currentDirectory={currentDirectory}
+					navigationHistory={navigationHistory}
+					moveInHistory={moveInHistory}
+					moveInHistoryWithoutPush={moveInHistoryWithoutPush}
+					forwardNavigationDisabled={forwardNavigationDisabled}
+					backwardNavigationDisabled={backwardNavigationDisabled}
+					execute={execute}
 				></HomeHeader>
 				<div className="w-full flex flex-row flex-1 min-h-0 pb-4 h-full">
 					<HomeSidebar
@@ -170,10 +177,10 @@ export const Home = () => {
 				</div>
 				<AnimatePresence>
 					{modalError && (
-						<ModalError
+						<ErrorModal
 							error={modalError}
 							onClose={() => setModalError(null)}
-						></ModalError>
+						></ErrorModal>
 					)}
 				</AnimatePresence>
 			</div>

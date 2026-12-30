@@ -261,3 +261,7 @@
 		@apply font-sans;
 	}
 }
+
+.glass-modal {
+	@apply bg-ice/5 backdrop-blur-lg rounded-md shadow-ice/10 shadow-2xl border-ice/5 border py-1.5;
+}

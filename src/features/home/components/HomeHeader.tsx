@@ -1,28 +1,30 @@
+import { ChevronLeft, ChevronRight } from "@icons-d2/react/vadivam";
 import { cn } from "cn";
 import { AnimatePresence, motion } from "motion/react";
-import { MSIcon } from "@/components/Icon";
-import { useNavigationHistory } from "../hooks/useNavigationHistory";
 import { HomeSearch } from "./HomeSearch";
 import { NavigationHistoryDropdown } from "./NavigationHistoryDropdown";
 
 type HomeHeaderProps = {
-	displayedDirectory: string;
 	userHostString: string | undefined;
+	currentDirectory: string;
+	navigationHistory: string[];
+	moveInHistory: (path: string, forward: boolean) => void;
+	moveInHistoryWithoutPush: () => void;
+	forwardNavigationDisabled: boolean;
+	backwardNavigationDisabled: boolean;
+	execute: (path: string) => Promise<void>;
 };
 
 export const HomeHeader = ({
-	displayedDirectory,
 	userHostString,
+	currentDirectory,
+	navigationHistory,
+	moveInHistory,
+	moveInHistoryWithoutPush,
+	forwardNavigationDisabled,
+	backwardNavigationDisabled,
+	execute,
 }: HomeHeaderProps) => {
-	const {
-		forwardNavigationDisabled,
-		backwardNavigationDisabled,
-		currentDirectory,
-		navigationHistory,
-		moveInHistory,
-		moveInHistoryWithoutPush,
-	} = useNavigationHistory();
-
 	return (
 		<header className="py-4 flex items-center gap-2 justify-center relative">
 			<div className="flex flex-row items-center left-0 absolute gap-2">
@@ -38,14 +40,14 @@ export const HomeHeader = ({
 				<button
 					type="button"
 					disabled={backwardNavigationDisabled}
-					onClick={() => moveInHistory(null, false)}
+					onClick={() => moveInHistory("src/yoru/dummy", false)}
 					className={cn(
 						"p-1.5 grid place-items-center bg-ice/5 backdrop-blur-lg rounded-md shadow-ice/10 w-fit shadow-2xl border-ice/5 border hover:bg-ice/15 transition-colors duration-100",
 						backwardNavigationDisabled &&
 							"text-ice/50 hover:bg-ice/5 cursor-not-allowed",
 					)}
 				>
-					<MSIcon name="arrow_back" size={18}></MSIcon>
+					<ChevronLeft size={16} strokeWidth={3}></ChevronLeft>
 				</button>
 				<button
 					type="button"
@@ -57,7 +59,7 @@ export const HomeHeader = ({
 							"text-ice/50 hover:bg-ice/5 cursor-not-allowed",
 					)}
 				>
-					<MSIcon name="arrow_forward" size={18}></MSIcon>
+					<ChevronRight size={16} strokeWidth={3}></ChevronRight>
 				</button>
 			</div>
 			<motion.div
@@ -65,25 +67,30 @@ export const HomeHeader = ({
 				className="py-2 px-4 bg-ice/5 backdrop-blur-lg rounded-md shadow-ice/10 w-fit shadow-2xl border-ice/5 border overflow-x-clip"
 			>
 				<AnimatePresence>
-					{displayedDirectory ? (
-						<motion.p
-							layout="position"
-							initial={{ opacity: 0, y: 5 }}
-							animate={{ opacity: 1, y: 0 }}
-						>
-							{userHostString && (
-								<span className="font-mono text-neutral-400 font-bold">
-									{userHostString} •{" "}
-								</span>
-							)}
-							{displayedDirectory}
-						</motion.p>
-					) : (
-						<p className="invisible">placeholder</p>
-					)}
+					<motion.p
+						layout="position"
+						initial={{ opacity: 0, y: 5 }}
+						animate={{ opacity: 1, y: 0 }}
+					>
+						{userHostString && (
+							<span className="font-mono text-neutral-400 font-bold">
+								{userHostString} •{" "}
+							</span>
+						)}
+						{currentDirectory}
+					</motion.p>
 				</AnimatePresence>
 			</motion.div>
-			<HomeSearch currentDirectory={currentDirectory} />
+			<HomeSearch
+				currentDirectory={currentDirectory}
+				onSelectPath={(path) => {
+					if (path.is_dir) {
+						moveInHistory(path.path, true);
+					} else {
+						execute(path.path);
+					}
+				}}
+			/>
 		</header>
 	);
 };
