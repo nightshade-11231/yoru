@@ -17,10 +17,10 @@ const fileEntryVariants = {
 	},
 };
 
-interface Props {
+type Props = {
 	entry: FileEntry_Serialize;
 	onDoubleClick: (path: string, isDir: boolean) => void;
-}
+};
 
 export const FileEntry = ({ entry, onDoubleClick }: Props) => {
 	const [hovered, setHovered] = useState(false);
