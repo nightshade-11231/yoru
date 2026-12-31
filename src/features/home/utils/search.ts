@@ -14,6 +14,7 @@ const REQUEST_ID = 0;
 export async function search_in_path(
 	query: string,
 	path: string | null,
+	maxDepth: number,
 ): Promise<SearchInPathResponse | undefined> {
 	const startedAt = performance.now();
 
@@ -22,7 +23,7 @@ export async function search_in_path(
 			query,
 			path,
 			String(REQUEST_ID),
-			null,
+			maxDepth,
 		);
 
 		if (result.status === "ok") {

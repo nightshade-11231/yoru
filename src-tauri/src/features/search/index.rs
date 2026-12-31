@@ -12,6 +12,10 @@ use crate::{
   shared::errors::ExplorerError,
 };
 
+fn normalized_max_depth(max_depth: Option<i32>) -> usize {
+  max_depth.unwrap_or(6).clamp(1, 20) as usize
+}
+
 pub fn search_file_entries(
   limit: usize,
   query: String,
@@ -23,6 +27,7 @@ pub fn search_file_entries(
 ) -> Result<SearchResponse, ExplorerError> {
   let total_started = Instant::now();
   let walk_started = Instant::now();
+  let max_depth = normalized_max_depth(max_depth);
 
   let mut skipped = 0;
 
@@ -32,7 +37,8 @@ pub fn search_file_entries(
     Some(hit) => Some(hit.time.elapsed() > Duration::from_secs(30)),
     None => None,
   };
-  let items: Vec<SearchResult> = if let (Some(hit), Some(_boolean)) = (lock.get(root), cache_stale)
+  let items: Vec<SearchResult> = if let (Some(hit), Some(_boolean)) =
+    (lock.get(root).filter(|hit| hit.max_depth == max_depth), cache_stale)
   {
     let clone_started = Instant::now();
     let items_clone = hit.clone();
@@ -43,7 +49,7 @@ pub fn search_file_entries(
     items_clone.paths
   } else {
     let walked_items: Vec<SearchResult> = walkdir::WalkDir::new(root)
-      .max_depth(max_depth.unwrap_or(6).try_into().unwrap_or(6))
+      .max_depth(max_depth)
       .follow_links(false)
       .into_iter()
       .filter_entry(|entry| {
@@ -75,8 +81,10 @@ pub fn search_file_entries(
       })
       .collect();
 
-    lock
-      .insert(root.to_path_buf(), CachePaths { paths: walked_items.clone(), time: Instant::now() });
+    lock.insert(
+      root.to_path_buf(),
+      CachePaths { paths: walked_items.clone(), time: Instant::now(), max_depth },
+    );
     walked_items
   };
 

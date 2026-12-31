@@ -18,6 +18,7 @@ pub struct SearchState {
 pub struct CachePaths {
   pub paths: Vec<SearchResult>,
   pub time: Instant,
+  pub max_depth: usize,
 }
 
 #[derive(Clone, Type, Serialize)]
