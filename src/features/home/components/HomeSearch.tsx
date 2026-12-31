@@ -79,7 +79,7 @@ export const HomeSearch = ({
 			<button
 				type="button"
 				onClick={() => setSearchOpen(true)}
-				className="p-1.5 flex items-center gap-1.5 bg-ice/5 backdrop-blur-lg shadow-ice/5 shadow-2xl border-ice/5 border rounded-md hover:bg-ice/15 transition-colors duration-100 flex justify-start"
+				className="p-1.5 flex items-center gap-1.5 bg-ice/5 backdrop-blur-lg shadow-ice/5 shadow-2xl border-ice/5 border rounded-md hover:bg-ice/15 transition-colors duration-100 justify-start"
 			>
 				<FileSearchCorner size={16} strokeWidth={3}></FileSearchCorner>
 				Recursive Search
@@ -109,7 +109,7 @@ export const HomeSearch = ({
 									// biome-ignore lint/a11y/noAutofocus: the search input is focused when the overlay opens
 									autoFocus
 									onChange={handleChange}
-									placeholder="Type a filename..."
+									placeholder="May your search be tainted in gold, just as the button."
 									className="min-w-0 flex-1 bg-transparent focus:outline-0"
 								/>
 								<button

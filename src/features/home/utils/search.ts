@@ -21,6 +21,7 @@ export async function search_in_path(
 			query,
 			path,
 			String(REQUEST_ID),
+			null,
 		);
 
 		if (result.status === "ok") {
