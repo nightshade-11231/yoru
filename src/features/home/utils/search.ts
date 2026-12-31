@@ -3,6 +3,7 @@ import {
 	type ExplorerError,
 	type SearchResponse,
 } from "@/types/tauri";
+import { quotes } from "../data/searchQuotes";
 
 type SearchInPathResponse =
 	| { result: "ok"; data: SearchResponse }
@@ -47,3 +48,8 @@ export async function search_in_path(
 		);
 	}
 }
+
+export const getQuote = () => {
+	const random = Math.round(Math.random() * quotes.length);
+	return quotes[random];
+};

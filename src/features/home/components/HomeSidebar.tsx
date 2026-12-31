@@ -1,5 +1,5 @@
 import type { SidebarFolder } from "@/types/tauri";
-import { defaultSidebarIcon, sidebarIcons } from "../data/sidebarIcons";
+import { defaultSidebarIcon, sidebarIcons } from "../data/sidebarIcons.ts";
 
 type HomeSidebarProps = {
 	sidebarFolders: SidebarFolder[] | undefined;

@@ -9,7 +9,7 @@ import { type ChangeEvent, useEffect, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 import type { ExplorerError, SearchResult } from "@/types/tauri";
 import { useDebouncedQuery } from "../hooks/useDebouncedQuery";
-import { search_in_path } from "../utils/search";
+import { getQuote, search_in_path } from "../utils/search";
 import { SearchResultItem } from "./SearchResultItem";
 
 type HomeSearchProps = {
@@ -109,7 +109,7 @@ export const HomeSearch = ({
 									// biome-ignore lint/a11y/noAutofocus: the search input is focused when the overlay opens
 									autoFocus
 									onChange={handleChange}
-									placeholder="May your search be tainted in gold, just as the button."
+									placeholder={getQuote()}
 									className="min-w-0 flex-1 bg-transparent focus:outline-0"
 								/>
 								<button
